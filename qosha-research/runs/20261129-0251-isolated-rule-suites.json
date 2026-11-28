@@ -2,11 +2,12 @@
   "timestamp": "2026-11-29 02:51 Asia/Baku",
   "engine": "qosha-research-0.5.3",
   "rules": "recovered qosa-1.0.0; provisional global branch lock, block allocation and loneZero",
-  "scope": "Isolated V8 CommonJS adapter, not native gate. JSON structural equality shim, strict scalar equality and regex throws; no native Node assert. Existing fixtures only.",
+  "scope": "Isolated V8 CommonJS adapter with require.main set; not native gate. JSON structural equality shim, strict scalar equality and regex throws; no native Node assert. Existing fixtures only. Supersedes initial module-load-only report.",
   "sourceBlobs": {
     "engine.js": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
     "turn-kernel.js": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
     "turn-dispatcher.js": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "round-driver.js": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
     "mixed-finish-exhaustive-contract-test.js": "8aac88af43ce20af7ae1e4d183acb1b345e9c7bf",
     "terminal-minus-integration-test.js": "e0240f0da69fa9f3a0508332e70a72ba9e316a19",
     "four-branch-lock-kernel-test.js": "c06fc39a13babd0dc70baa6ed217d92a094bac64",
@@ -20,49 +21,61 @@
     {
       "name": "mixed-finish-exhaustive-contract-test.js",
       "checks": 0,
-      "logs": [],
-      "passed": true
+      "error": "TypeError: Cannot read properties of undefined (reading 'write')",
+      "passed": false
     },
     {
       "name": "terminal-minus-integration-test.js",
-      "checks": 0,
-      "logs": [],
+      "checks": 153,
+      "logs": [
+        "{\n  \"passed\": true,\n  \"engine\": \"qosha-research-0.5.3\",\n  \"deals\": 0,\n  \"terminalFixtures\": 5,\n  \"verifiedTerminalActions\": 35,\n  \"nonTerminalPrefixFixtures\": 1,\n  \"minusValues\": [\n    -10,\n    -20,\n    -30,\n    -40\n  ],\n  \"limitation\": \"constructed states; branch-opening interpretation provisional\"\n}"
+      ],
       "passed": true
     },
     {
       "name": "four-branch-lock-kernel-test.js",
       "checks": 0,
-      "logs": [],
+      "logs": [
+        "{\"passed\":true,\"fullSequences\":24,\"minus\":-40,\"scope\":\"kernel only, real four-branch semantics provisional\"}"
+      ],
       "passed": true
     },
     {
       "name": "illegal-action-regression.js",
-      "checks": 0,
-      "logs": [],
+      "checks": 13,
+      "logs": [
+        "{\n  \"passed\": true,\n  \"engine\": \"qosha-research-0.5.3\",\n  \"deals\": 0,\n  \"negativeCases\": 8,\n  \"positiveControls\": 1,\n  \"limitation\": \"constructed states; provisional branch-opening rules; no stochastic strategy result\"\n}"
+      ],
       "passed": true
     },
     {
       "name": "score-minus-regression.js",
-      "checks": 0,
-      "logs": [],
+      "checks": 18,
+      "logs": [
+        "{\n  \"passed\": true,\n  \"engine\": \"qosha-research-0.5.3\",\n  \"deals\": 0,\n  \"minusCases\": 8,\n  \"floorCases\": 4,\n  \"terminalCases\": 3,\n  \"minusValues\": [\n    -10,\n    -20,\n    -30,\n    -40\n  ],\n  \"blockWinner\": \"unassigned/provisional\"\n}"
+      ],
       "passed": true
     },
     {
       "name": "block-boundary-regression.js",
-      "checks": 0,
-      "logs": [],
+      "checks": 115,
+      "logs": [
+        "{\n  \"passed\": true,\n  \"schema\": \"qosha-block-boundary-regression/v1\",\n  \"engine\": \"qosha-research-0.5.3\",\n  \"deals\": 0,\n  \"playersChecked\": [\n    3,\n    5\n  ],\n  \"checks\": 41,\n  \"blockWinner\": \"unassigned\",\n  \"limitation\": \"coded pass threshold and pip remainders only; no physical block winner/tie/scoring authentication\"\n}"
+      ],
       "passed": true
     },
     {
       "name": "pure-scoring-exhaustive-test.js",
-      "checks": 0,
-      "logs": [],
+      "checks": 30132,
+      "logs": [
+        "{\n  \"passed\": true,\n  \"schema\": \"qosha-pure-scoring-exhaustive/v1\",\n  \"engine\": \"qosha-research-0.5.3\",\n  \"minusCases\": 98,\n  \"nonDoubleCases\": 7609,\n  \"floorCases\": 11211,\n  \"deals\": 0,\n  \"seeds\": [],\n  \"strategies\": [],\n  \"limitation\": \"Pure arithmetic only; no branch legality, block allocation, or physical score-event order is inferred.\"\n}"
+      ],
       "passed": true
     },
     {
       "name": "draw-enabled-action-contract-test.js",
       "checks": 0,
-      "error": "Error: missing round-driver.js",
+      "error": "TypeError: Cannot read properties of undefined (reading 'write')",
       "passed": false
     }
   ],
