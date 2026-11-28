@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-11-29T01:53:11+04:00",
+  "engine": "qosha-research-0.5.3",
+  "rules": "qosa-1.0.0 provisional global opening; block winner unassigned; loneZero unresolved",
+  "blobs": {
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "strategy-runner": "b7078942bc8f5dac6a8b07494ae8aaeadbdb1f5f",
+    "decision-regret": "decf4ae09705176a2ea4eb9759457622a2a57294"
+  },
+  "seedStart": 29110000,
+  "count": 250,
+  "rounds": 250,
+  "positions": 249,
+  "rollouts": 498,
+  "rows": {
+    "0": {
+      "n": 37,
+      "holdWin": 17,
+      "dropWin": 13,
+      "holdPips": 83,
+      "dropPips": 125,
+      "holdMinus": 5,
+      "dropMinus": 3,
+      "winDiffSq": 10
+    },
+    "1": {
+      "n": 100,
+      "holdWin": 50,
+      "dropWin": 37,
+      "holdPips": 292,
+      "dropPips": 392,
+      "holdMinus": 9,
+      "dropMinus": 5,
+      "winDiffSq": 41
+    },
+    "2+": {
+      "n": 112,
+      "holdWin": 41,
+      "dropWin": 27,
+      "holdPips": 454,
+      "dropPips": 618,
+      "holdMinus": 9,
+      "dropMinus": 2,
+      "winDiffSq": 36
+    }
+  },
+  "method": "First eligible position per deal, hand >=5, legal ordinary single and single-double sequence. Highest pip action within each class via min-hand-pips, then moderate-double-hold continuation for all seats. Group by count of nondouble connectors in focal hand to selected double, before action. Same full-information state, not hidden-world posterior. Opening default, previous winner seed%3. V8 CommonJS adapter; native gates not executed.",
+  "next": "Repeat on independent seeds with pip-matched alternatives and branch-label canonical tie-break; stratify by whether hold move consumes connector. Complete native gates before promotion."
+}
