@@ -1,0 +1,83 @@
+{
+  "timestamp": "2026-11-30T21:51:22+04:00",
+  "engine": "qosha-research-0.5.3",
+  "rules": "qosa-1.0.0",
+  "sourceShas": {
+    "pass-history-strict-continuation-20261130": "4e6a468201acc056e65a7adaa3c1437c4a00cadb",
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "pass-history-conditioned-support": "3355d3294c6fca8c586efada4487b3ba748a8749",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
+    "hidden-world-enumeration": "06c3019e8581363c448244367d69bcb13c8432eb"
+  },
+  "reproduction": "node -e \"console.log(JSON.stringify(require('./qosha-research/simulator/pass-history-strict-continuation-20261130').run(30121000,300)))\"",
+  "limitations": "V8 CommonJS adapter; native gates not run. Global-ever-open provisional; uniform pass-compatible worlds; deterministic first-action tie break; blocks unassigned. Historical 180000 separate. No match scoring.",
+  "next": "Compare immediate finish and double-preservation guards on matched worlds, with deal-level aggregation.",
+  "result": {
+    "start": 30121000,
+    "deals": 300,
+    "positions": 351,
+    "strict": 1,
+    "changed": 31,
+    "worlds": 10,
+    "rollouts": 40,
+    "finishes": 286,
+    "blocks": 14,
+    "rows": [
+      {
+        "seed": 30121256,
+        "turn": 16,
+        "policy": "pips",
+        "n": 10,
+        "priorPass": 0.1,
+        "posteriorPass": 0.4,
+        "sums": [
+          {
+            "win": 0,
+            "pips": 45,
+            "minus": 0,
+            "block": 0,
+            "turns": 76,
+            "oppMinus": -30
+          },
+          {
+            "win": 0,
+            "pips": 46,
+            "minus": 0,
+            "block": 0,
+            "turns": 87,
+            "oppMinus": 0
+          }
+        ]
+      },
+      {
+        "seed": 30121256,
+        "turn": 16,
+        "policy": "doubles",
+        "n": 10,
+        "priorPass": 0.1,
+        "posteriorPass": 0.4,
+        "sums": [
+          {
+            "win": 0,
+            "pips": 30,
+            "minus": 0,
+            "block": 1,
+            "turns": 88,
+            "oppMinus": 0
+          },
+          {
+            "win": 0,
+            "pips": 34,
+            "minus": 0,
+            "block": 0,
+            "turns": 87,
+            "oppMinus": 0
+          }
+        ]
+      }
+    ]
+  }
+}
