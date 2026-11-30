@@ -1,0 +1,135 @@
+{
+  "timestamp": "2026-11-30 10:46 Asia/Baku",
+  "a": {
+    "passed": true,
+    "seedDraws": 24,
+    "uniqueAllocations": 24,
+    "assertions": 2433,
+    "previousWinnerInitializations": 72,
+    "firstRoundRedeals": 1
+  },
+  "b": {
+    "passed": true,
+    "rounds": 24,
+    "transitions": 566,
+    "inventorySnapshots": 590,
+    "assertions": 5907
+  },
+  "c": {
+    "schema": "qosa-redeal-full-round-audit/v1",
+    "timestamp": null,
+    "engine": "qosha-research-0.5.3",
+    "rules": "recovered qosa-1.0.0 coded model; 3 players x 9 tiles + one stock; physical branch/opening and block interpretation provisional",
+    "policy": "deterministic seed/turn/player hash selects an index from current legal action list; validation policy only, not a strategic arm",
+    "firstRound": {
+      "startSeed": 30111000,
+      "attemptEndSeed": 30111512,
+      "attempts": 513,
+      "acceptedDeals": 500,
+      "redealSignals": 13,
+      "retryHistogram": {
+        "0": 487,
+        "1": 13
+      },
+      "maxRetryObserved": 1,
+      "uniqueAcceptedAllocations": 500,
+      "duplicateAcceptedAllocations": 0,
+      "metrics": {
+        "rounds": 500,
+        "finishes": 472,
+        "blocks": 28,
+        "unresolved": 0,
+        "blockRate": 0.056,
+        "meanTurns": 24.852,
+        "medianTurns": 25,
+        "minusFrequencies": {
+          "0": 454,
+          "-10": 18,
+          "-20": 0,
+          "-30": 0,
+          "-40": 0
+        },
+        "meanTerminalPipsPerSeat": 6.712666666666666,
+        "medianTerminalPipsPerSeat": 6,
+        "meanTerminalHandSize": 1.0513333333333332,
+        "meanTerminalDoubles": 0.004,
+        "transitions": 11926,
+        "inventorySnapshots": 12426,
+        "driverEquivalenceChecks": 11926,
+        "playedTileChecks": 11449,
+        "inRoundDraws": 0,
+        "maxDrawsPerTurn": 0,
+        "passTurns": 938,
+        "actionTurns": 10988,
+        "openingFollowups": 474,
+        "openingPasses": 26,
+        "openingDraws": 500,
+        "finishDoublesTotal": 18
+      }
+    },
+    "continuation": {
+      "startSeed": 30112000,
+      "endSeed": 30112499,
+      "seedDraws": 500,
+      "uniqueAllocations": 500,
+      "duplicateSeedPairs": [],
+      "stockOneOneDeals": 22,
+      "handOwnedOneOneDeals": 478,
+      "previousWinnerIndex": "seed modulo 3; used only when 1-1 is in stock",
+      "metrics": {
+        "rounds": 500,
+        "finishes": 478,
+        "blocks": 22,
+        "unresolved": 0,
+        "blockRate": 0.044,
+        "meanTurns": 24.68,
+        "medianTurns": 25,
+        "minusFrequencies": {
+          "0": 462,
+          "-10": 16,
+          "-20": 0,
+          "-30": 0,
+          "-40": 0
+        },
+        "meanTerminalPipsPerSeat": 6.819333333333334,
+        "medianTerminalPipsPerSeat": 6,
+        "meanTerminalHandSize": 1.0753333333333333,
+        "meanTerminalDoubles": 0.004666666666666667,
+        "transitions": 11840,
+        "inventorySnapshots": 12340,
+        "driverEquivalenceChecks": 11840,
+        "playedTileChecks": 11419,
+        "inRoundDraws": 0,
+        "maxDrawsPerTurn": 0,
+        "passTurns": 888,
+        "actionTurns": 10952,
+        "openingFollowups": 468,
+        "openingPasses": 32,
+        "openingDraws": 478,
+        "finishDoublesTotal": 16
+      }
+    },
+    "combined": {
+      "rounds": 1000,
+      "transitions": 23766,
+      "inventorySnapshots": 24766,
+      "driverEquivalenceChecks": 23766,
+      "playedTileChecks": 22868,
+      "inRoundDraws": 0,
+      "unresolved": 0
+    },
+    "assertions": 247418,
+    "limitations": "Internal coded-model validation only; not physical-rule authentication or strategy evidence. In 3x9, the one stock tile is consumed during opening setup, so no in-round draw is expected in this cohort; draw-enabled paths remain covered by separate fixtures. Block winner/tie scoring and loneZero=10 remain unresolved. Seed replay does not prove PRNG uniformity."
+  },
+  "shas": {
+    "initializer-redeal-conservation-audit.js": "bd2c353a70574829d2b1a3a5e2269e5af833f092",
+    "engine.js": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "initializer.js": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "redeal-full-round-audit.js": "a439b46473cac35a7d4e96bafe82136d1383f28b",
+    "round-driver.js": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
+    "turn-kernel.js": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher.js": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0"
+  },
+  "limitations": "Isolated V8 CommonJS adapter, JSON structural equality shim for initializer; full native gates not run. No strategy comparison, historical 180000 separate. Branch/block/loneZero provisional.",
+  "next": "Execute native pinned checkout gates; compare matched strategies only after validation."
+}
