@@ -76,7 +76,7 @@ inspectInputs(root);
 // inventory. Count all files (not just JS/JSON) so a 398-only recovery cannot
 // accidentally pass merely because its historical manifest is complete.
 // This is a lower bound, NOT a replacement for a fresh exact path/blob manifest.
-const latestObservedFileFloor=415;
+const latestObservedFileFloor=466;
 // Two standalone opening oracles were added after the 413-path snapshot.
 // Until a new HEAD-pinned manifest is created, require them by exact name.
 for(const name of ['opening-k-pass-posterior-oracle-20261120.js',
@@ -413,8 +413,37 @@ else {
     for(const name of freshManifestMissing)missing.add(name);
   }catch(e){invalid.push('Invalid fresh 415-path manifest: '+e.message);}
 }
+// Current 466-path snapshot: exact presence, historical blob drift diagnostic.
+const recoveryManifestPath=path.resolve(root,'..','runs','20261202-2346-current-tree-recovery.json');
+let recoveryManifestEntries=0;
+const recoveryMissing=[],recoveryDrift=[];
+if(!fs.existsSync(recoveryManifestPath)) missing.add('runs/20261202-2346-current-tree-recovery.json');
+else try {
+  const m=JSON.parse(fs.readFileSync(recoveryManifestPath,'utf8'));
+  if(m.schema!=='qosha-current-tree-recovery/v1'||m.sourceTree!=='6181ebd619d6face88849a748d47a856fb989d82'||m.truncated!==false||m.fileCount!==466||!Array.isArray(m.files)||m.files.length!==466) throw new Error('Unexpected recovery manifest metadata');
+  recoveryManifestEntries=m.files.length;
+  const seen=new Set();
+  for(const row of m.files){
+    const n=row.path;
+    if(typeof n!=='string'||n.includes('\\')||n.split('/').some(x=>!x||x==='.'||x==='..')||path.isAbsolute(n)||seen.has(n)||! /^[0-9a-f]{40}$/.test(row.sha)||!Number.isSafeInteger(row.size)||row.size<0||!['100644','100755'].includes(row.mode)){invalid.push('Invalid recovery entry: '+n);continue;}
+    seen.add(n);
+    let cur=root,stat,unsafe=false;
+    for(const part of n.split('/')){
+      cur=path.join(cur,part);
+      try{stat=fs.lstatSync(cur);}catch(e){if(e.code!=='ENOENT')throw e;recoveryMissing.push(n);unsafe=true;break;}
+      if(stat.isSymbolicLink()){invalid.push('Recovery symlink: '+n);unsafe=true;break;}
+    }
+    if(unsafe)continue;
+    if(!stat.isFile()){invalid.push('Recovery nonregular: '+n);continue;}
+    const bytes=fs.readFileSync(cur);
+    const actual=crypto.createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');
+    if(actual!==row.sha||bytes.length!==row.size)recoveryDrift.push({path:n,pinnedBlob:row.sha,actualBlob:actual});
+  }
+  for(const n of recoveryMissing)missing.add('simulator/'+n);
+}catch(e){invalid.push('Invalid recovery manifest: '+e.message);}
+
 // Compute failure set AFTER checking the fresh manifest; otherwise its missing files are ignored.
 const requiredMissing=[...missing].sort();
-const report={schema:'qosha-checkout-preflight/v1',passed:requiredMissing.length===0&&invalid.length===0,expectedSuites:17,missing:requiredMissing,invalid,visitedFiles:visited.size,pinnedInventoryEntries:pinnedEntries,unpinnedInputCount:unpinnedInputs.length,unpinnedInputs,pinnedMissingFromCurrent,pinnedNonInputCount,pinnedDriftCount:pinnedDrift.length,pinnedDrift,snapshotEntries,snapshotMissingCount:snapshotMissing.length,snapshotMissing,snapshotDriftCount:snapshotDrift.length,snapshotDrift,currentManifestEntries,currentManifestMissingCount:currentManifestMissing.length,currentManifestMissing,currentManifestDriftCount:currentManifestDrift.length,currentManifestDrift,simulatorAllFiles:allSimulatorFiles.length,latestObservedFileFloor,latestManifestEntries,latestManifestMissingCount:latestManifestMissing.length,latestManifestDriftCount:latestManifestDrift.length,latestManifestDrift,freshManifestEntries,freshManifestMissingCount:freshManifestMissing.length,freshManifestMissing,freshManifestDriftCount:freshManifestDrift.length,freshManifestDrift,headManifestEntries,headManifestMissingCount:headManifestMissing.length,headManifestDriftCount:headManifestDrift.length,headManifestDrift,simulatorInputs:inputFiles.length,simulatorJsonFiles:inputFiles.filter(x=>x.endsWith('.json')).length,simulatorJsSyntaxChecked:inputFiles.filter(x=>/\.(?:js|cjs)$/.test(x)).length,sourceSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),limitation:'Recursive simulator JS literal-relative-require closure, historical pinned inventory and 398-blob immutable snapshot presence and 406-path and 409-path single-commit manifest presence (SHA drift nonblocking), explicit nonblocking snapshot SHA drift diagnostics and unpinned-file diagnostics plus nonblocking Git blob SHA-1 drift audit, plus JS/JSON presence, symlink, in-process CommonJS JS parse and JSON syntax checks. Does not execute suites, verify dynamic imports, or authenticate physical rules.'};
+const report={schema:'qosha-checkout-preflight/v1',passed:requiredMissing.length===0&&invalid.length===0,expectedSuites:17,missing:requiredMissing,invalid,visitedFiles:visited.size,pinnedInventoryEntries:pinnedEntries,unpinnedInputCount:unpinnedInputs.length,unpinnedInputs,pinnedMissingFromCurrent,pinnedNonInputCount,pinnedDriftCount:pinnedDrift.length,pinnedDrift,snapshotEntries,snapshotMissingCount:snapshotMissing.length,snapshotMissing,snapshotDriftCount:snapshotDrift.length,snapshotDrift,currentManifestEntries,currentManifestMissingCount:currentManifestMissing.length,currentManifestMissing,currentManifestDriftCount:currentManifestDrift.length,currentManifestDrift,recoveryManifestEntries,recoveryMissingCount:recoveryMissing.length,recoveryMissing,recoveryDriftCount:recoveryDrift.length,recoveryDrift,simulatorAllFiles:allSimulatorFiles.length,latestObservedFileFloor,latestManifestEntries,latestManifestMissingCount:latestManifestMissing.length,latestManifestDriftCount:latestManifestDrift.length,latestManifestDrift,freshManifestEntries,freshManifestMissingCount:freshManifestMissing.length,freshManifestMissing,freshManifestDriftCount:freshManifestDrift.length,freshManifestDrift,headManifestEntries,headManifestMissingCount:headManifestMissing.length,headManifestDriftCount:headManifestDrift.length,headManifestDrift,simulatorInputs:inputFiles.length,simulatorJsonFiles:inputFiles.filter(x=>x.endsWith('.json')).length,simulatorJsSyntaxChecked:inputFiles.filter(x=>/\.(?:js|cjs)$/.test(x)).length,sourceSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),limitation:'Recursive simulator JS literal-relative-require closure, historical pinned inventory and 398-blob immutable snapshot presence and 406-path and 409-path single-commit manifest presence (SHA drift nonblocking), explicit nonblocking snapshot SHA drift diagnostics and unpinned-file diagnostics plus nonblocking Git blob SHA-1 drift audit, plus JS/JSON presence, symlink, in-process CommonJS JS parse and JSON syntax checks. Does not execute suites, verify dynamic imports, or authenticate physical rules.'};
 console.log(JSON.stringify(report,null,2));
 if(!report.passed)process.exitCode=1;
