@@ -219,3 +219,10 @@ Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Executed current GitHub hidd
 ## 2026-12-03 13:54 Asia/Baku — fingerprint extension parity
 
 [Run report](runs/20261203-1354-fingerprint-extension-parity.md). Fixed both replay enumerators to include .cjs; 12 predicate checks passed; zero new gameplay deals. Native gates remain blocked.
+
+
+## 2026-12-03 15:50 Asia/Baku — fresh branch-independent deal audit
+
+{"engine":"qosha-research-0.5.3","rules":"qosa-1.0.0","blob":"82e5bd544a57683d5b4f7812beb2d4abf80da894","seedRange":[31000000,31049999],"deals":50000,"gameplayRounds":0,"strategies":[],"checks":150000,"uniqueDeals":50000,"stockCounts":{"0-0":1832,"0-1":1751,"0-2":1842,"0-3":1792,"0-4":1796,"0-5":1825,"0-6":1825,"1-1":1793,"1-2":1769,"1-3":1817,"1-4":1817,"1-5":1800,"1-6":1737,"2-2":1724,"2-3":1752,"2-4":1821,"2-5":1778,"2-6":1652,"3-3":1828,"3-4":1803,"3-5":1804,"3-6":1729,"4-4":1838,"4-5":1708,"4-6":1720,"5-5":1855,"5-6":1787,"6-6":1805},"stockChiSquare":35.08272000000001,"stockDf":27,"maxPositionDeviation":133.71428571428578,"expected":1785.7142857142858}
+
+Exact fetched engine executed in isolated V8; 50,000 unique deterministic ordered deals, complete deck and repeatability verified. Stock 1-1 frequency 1793/50000 = 3.586%, near 1/28. Descriptive diagnostics only, contiguous seeds do not prove uniformity. No gameplay or strategy metrics. Historical 180000 matched-seat rounds separate. Native Node available but git DNS still fails; full gates not executed. Branch unlock, block allocation and loneZero provisional. Next: recover complete pinned checkout and run native preflight and both gates. No live PWA or Actions changes.
