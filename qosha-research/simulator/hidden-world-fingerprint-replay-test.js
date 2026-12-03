@@ -15,7 +15,7 @@ function enumerate(dir,prefix=''){
     const full=path.join(dir,name),st=fs.lstatSync(full);
     assert.equal(st.isSymbolicLink(),false,'symlink: '+rel);
     if(st.isDirectory())out.push(...enumerate(full,rel));
-    else if(st.isFile()&&/\.(js|json)$/.test(name))out.push(rel);
+    else if(st.isFile()&&/\.(js|cjs|json)$/.test(name))out.push(rel);
   }
   return out.sort();
 }
