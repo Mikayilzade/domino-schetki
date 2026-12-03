@@ -1,0 +1,10 @@
+# Native crypto independent oracle — 2026-12-03 14:54 Asia/Baku
+
+Engine reference qosha-research-0.5.3; recovered qosa-1.0.0. Native Node v22.16.0. Independently enumerated the same synthetic 10-tile [3,3,3,1] allocation fixture as the 12:46 RESULTS entry, using tile-by-tile slot recursion rather than the repository combination iterator. All 16,800 allocations unique; selected 128 using native SHA-256, salt qosha-finite-world-v1 and NUL separator. Digest exactly matches previous isolated V8 result: f1500b39cd42287d7f131f1a4edf7918714645bfb5d38865ec708a608926b74f. First fingerprint 0-2,0-4,0-6|0-0,0-5,1-2|0-1,0-3,1-1|1-3. Three native assertions passed. No seeds, exhaustive fixture; no new gameplay deals, policies, rollouts or strategy metrics. This is independent oracle verification, not native execution of repository suite. Historical 180000 separate; no all-time count claimed. DNS git ls-remote still fails; complete checkout and gates remain unexecuted. Branch unlock, block allocation and loneZero provisional. Next: byte-verified checkout and actual native suite execution; no need to repeat digest oracle. No live PWA or Actions changes.
+
+Reproduce with Node:
+```js
+const c=require('node:crypto'), a=require('node:assert/strict');
+const pool=[];for(let i=0;i<=6;i++)for(let j=i;j<=6;j++)pool.push(`${i}-${j}`);
+const rows=[];function rec(i,slots){if(i===10){const fp=slots.map(s=>s.join(',')).join('|');rows.push([c.createHash('sha256').update('qosha-finite-world-v1\0'+fp).digest('hex'),fp]);return;}for(let k=0;k<4;k++){if(slots[k].length===[3,3,3,1][k])continue;slots[k].push(pool[i]);rec(i+1,slots);slots[k].pop();}}rec(0,[[],[],[],[]]);a.equal(rows.length,16800);a.equal(new Set(rows.map(x=>x[1])).size,16800);rows.sort((x,y)=>x[0].localeCompare(y[0])||x[1].localeCompare(y[1]));const selected=rows.slice(0,128).map(x=>x[1]);const digest=c.createHash('sha256').update(selected.join('\n')).digest('hex');a.equal(digest,'f1500b39cd42287d7f131f1a4edf7918714645bfb5d38865ec708a608926b74f');
+```
