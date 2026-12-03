@@ -1,0 +1,149 @@
+{
+  "timestamp": "2026-12-03T23:50:00+04:00",
+  "engine": "qosha-research-0.5.3",
+  "rules": "qosa-1.0.0",
+  "reports": [
+    {
+      "n": "seed-deal-regression",
+      "checks": 7170,
+      "output": [
+        {
+          "schema": "qosha-seed-deal-regression/v1",
+          "passed": true,
+          "deals": 1024,
+          "seeds": [
+            22000000,
+            22001023
+          ],
+          "uniqueDeals": 1024,
+          "stockOpening": 40,
+          "strategies": [],
+          "engine": "qosha-research-0.5.3",
+          "rules": "double-six 3x9 + one stock, branch-independent"
+        }
+      ]
+    },
+    {
+      "n": "five-player-deal-regression",
+      "checks": 8193,
+      "output": [
+        {
+          "schema": "qosha-five-player-deal-regression/v1",
+          "passed": true,
+          "deals": 1024,
+          "seeds": [
+            23000000,
+            23001023
+          ],
+          "uniqueDeals": 1024,
+          "stockOpening": 119,
+          "players": 5,
+          "handSize": 5,
+          "stockSize": 3,
+          "strategies": [],
+          "engine": "qosha-research-0.5.3",
+          "rules": "double-six 5x5+3; shuffle partition only, no five-player opening or draw rule asserted"
+        }
+      ]
+    },
+    {
+      "n": "branch-permutation-regression",
+      "checks": 3326,
+      "output": [
+        {
+          "passed": true,
+          "engine": "qosha-research-0.5.3",
+          "fixtures": 4,
+          "permutations": 96,
+          "actionTransitions": 480,
+          "results": [
+            {
+              "permutations": 24,
+              "actionTransitions": 96,
+              "coverage": {
+                "single": 4,
+                "doubleSequence": 0,
+                "multiDouble": 0,
+                "mixedFinish": 0
+              }
+            },
+            {
+              "permutations": 24,
+              "actionTransitions": 120,
+              "coverage": {
+                "single": 1,
+                "doubleSequence": 4,
+                "multiDouble": 2,
+                "mixedFinish": 0
+              }
+            },
+            {
+              "permutations": 24,
+              "actionTransitions": 144,
+              "coverage": {
+                "single": 0,
+                "doubleSequence": 4,
+                "multiDouble": 2,
+                "mixedFinish": 2
+              }
+            },
+            {
+              "permutations": 24,
+              "actionTransitions": 120,
+              "coverage": {
+                "single": 1,
+                "doubleSequence": 4,
+                "multiDouble": 2,
+                "mixedFinish": 0
+              }
+            }
+          ],
+          "coverageVerified": true
+        }
+      ]
+    },
+    {
+      "n": "round-conservation-regression",
+      "checks": 498542,
+      "output": [
+        {
+          "passed": true,
+          "stockFixtures": 3,
+          "engine": "qosha-research-0.5.3",
+          "seeds": [
+            21000000,
+            21000999
+          ],
+          "deals": 1000,
+          "blocks": 62,
+          "meanTurns": 23.566
+        }
+      ]
+    },
+    {
+      "n": "initializer-redeal-conservation-audit-test",
+      "error": "TypeError: assert.deepStrictEqual is not a function",
+      "checks": 0
+    },
+    {
+      "n": "redeal-full-round-audit-test",
+      "checks": 0,
+      "output": [
+        {
+          "passed": true,
+          "rounds": 24,
+          "transitions": 566,
+          "inventorySnapshots": 590,
+          "assertions": 5907
+        }
+      ]
+    }
+  ],
+  "checks": 517231,
+  "newIndependentDeals": 0,
+  "strategies": [
+    "existing deterministic invariant fixtures only"
+  ],
+  "limitations": "Isolated V8 CommonJS adapter; custom assertions and serialized identity instead of SHA-256; not native gate. Existing fixture replays only; branch unlock, block allocation and loneZero provisional. Historical 180000 separate.",
+  "next": "Run native pinned checkout preflight and both gates; repair adapter failures if any; no strategy inference yet."
+}
