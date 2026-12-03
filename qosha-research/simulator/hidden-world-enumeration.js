@@ -62,7 +62,9 @@ function countAllocations(spec) {
 function* iterateAllocations(spec) {
   const n = normalize(spec);
   for (const slots of allocateSlots(n.pool, n.sizes)) {
-    yield { hiddenHands: slots.slice(0, n.hiddenHandSizes.length), stock: slots[slots.length - 1] };
+    // Each yielded world owns its hand arrays and tile arrays; callers may mutate a rollout.
+    const owned = slots.map(slot => slot.map(tile => Array.isArray(tile) ? tile.slice() : tile));
+    yield { hiddenHands: owned.slice(0, n.hiddenHandSizes.length), stock: owned[owned.length - 1] };
   }
 }
 function enumerateAllocations(spec, { maxWorlds = 100000 } = {}) {
