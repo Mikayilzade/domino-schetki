@@ -1,0 +1,92 @@
+{
+  "timestamp": "2026-12-03 08:52 Asia/Baku",
+  "engine": "qosha-research-0.5.3",
+  "rules": "qosa-1.0.0",
+  "start": 31204000,
+  "N": 500,
+  "rounds": 4500,
+  "policies": [
+    "min-hand-pips",
+    "moderate-double-hold",
+    "selective"
+  ],
+  "stats": {
+    "min-hand-pips": {
+      "wins": 434,
+      "blocks": 53,
+      "turns": 36143,
+      "minus": {
+        "0": 360,
+        "-10": 74,
+        "-20": 0,
+        "-30": 0,
+        "-40": 0
+      },
+      "doublesStart": 3000,
+      "doublesEnd": 20,
+      "meanPips": 4.858666666666666,
+      "medianPips": 4
+    },
+    "moderate-double-hold": {
+      "wins": 485,
+      "blocks": 45,
+      "turns": 36192,
+      "minus": {
+        "0": 387,
+        "-10": 95,
+        "-20": 3,
+        "-30": 0,
+        "-40": 0
+      },
+      "doublesStart": 3000,
+      "doublesEnd": 24,
+      "meanPips": 4.461333333333333,
+      "medianPips": 3
+    },
+    "selective": {
+      "wins": 443,
+      "blocks": 52,
+      "turns": 36189,
+      "minus": {
+        "0": 368,
+        "-10": 75,
+        "-20": 0,
+        "-30": 0,
+        "-40": 0
+      },
+      "doublesStart": 3000,
+      "doublesEnd": 22,
+      "meanPips": 4.764666666666667,
+      "medianPips": 4
+    }
+  },
+  "comparisons": [
+    {
+      "against": "min-hand-pips",
+      "mean": 0.006,
+      "ci95": [
+        0.00032302557209494456,
+        0.011676974427905055
+      ]
+    },
+    {
+      "against": "moderate-double-hold",
+      "mean": -0.028000000000000014,
+      "ci95": [
+        -0.0431675513436037,
+        -0.012832448656396328
+      ]
+    }
+  ],
+  "hash": {
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "strategy-runner": "b7078942bc8f5dac6a8b07494ae8aaeadbdb1f5f"
+  },
+  "method": "Focal policy versus two moderate-double-hold opponents, three seat rotations, same initializer previousWinnerIndex=seed%3. Selective penalty 3 per removed double with >=3 other nondouble connectors and hand >4, mixed finish priority, min-hand-pips tie break. Deal-cluster normal intervals.",
+  "limitations": "Isolated V8, native gates incomplete; global opening provisional, block winner unassigned, loneZero unresolved. Finish wins not match first place; no regret measurement.",
+  "next": "Test smaller penalty for unsupported doubles and verify native gates."
+}
