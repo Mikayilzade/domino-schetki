@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-04 06:45 Asia/Baku",
+  "engine": "qosha-research-0.5.3",
+  "rules": "qosa-1.0.0",
+  "blobs": {
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203"
+  },
+  "strategies": [
+    "max played pips with immediate finish priority, all seats",
+    "same except focal seat penalizes nonterminal double disposal by 5 per double"
+  ],
+  "result": {
+    "N": 600,
+    "rounds": 1200,
+    "seedRange": [
+      32700000,
+      32700620
+    ],
+    "redeals": 21,
+    "summary": [
+      {
+        "win": 0.335,
+        "pips": 4.04,
+        "median": 3,
+        "turns": 23.961666666666666,
+        "block": 0.03333333333333333,
+        "minus": {
+          "0": 565,
+          "-10": 35,
+          "-20": 0,
+          "-30": 0,
+          "-40": 0
+        },
+        "initialDoubles": 1.9883333333333333,
+        "endDoubles": 0.018333333333333333
+      },
+      {
+        "win": 0.4083333333333333,
+        "pips": 3.7116666666666664,
+        "median": 2,
+        "turns": 24.311666666666667,
+        "block": 0.021666666666666667,
+        "minus": {
+          "0": 540,
+          "-10": 59,
+          "-20": 1,
+          "-30": 0,
+          "-40": 0
+        },
+        "initialDoubles": 1.9883333333333333,
+        "endDoubles": 0.02666666666666667
+      }
+    ],
+    "delta": 0.07333333333333333,
+    "se": 0.01878126836906217
+  },
+  "limitations": "Exploratory V8 smoke comparison, not native gate. Global-ever-open branch assumption; block allocation and loneZero provisional; blocks no finish win; default opening; deterministic lexicographic tie break, rotating focal seat. No match first-place or regret. Historical 180000 separate. Penalty chosen as exploratory parameter, not claimed identical to previous pilot.",
+  "next": "Complete native gates; replicate with branch-symmetric tie break and alternate double penalties on disjoint seeds.",
+  "reproduction": "function experiment(e,i,rd){const N=600,start=32700000;let attempts=0;const rows=[[],[]],key=a=>JSON.stringify([a.type,a.side,a.tile,a.numbers]);for(let j=0;j<N;j++){let s;do{s=i.initializeThreePlayerRound({seed:start+attempts++,isFirstRound:true})}while(s.kind===\"redeal\");const seat=j%3;for(let p=0;p<2;p++){const t=rd.runRound(s,(o,t)=>{const h=t.hands[t.currentPlayer];const score=a=>{const tiles=a.tiles||[a.tile];return e.pipSum(tiles)+(p&&t.currentPlayer===seat&&tiles.length<h.length?-5*tiles.filter(x=>x[0]===x[1]).length:0)+(tiles.length===h.length?100:0)};return o.actions.slice().sort((a,b)=>score(b)-score(a)||key(a).localeCompare(key(b)))[0]});if(![\"finish\",\"block\"].includes(t.outcome.kind))throw Error(\"unresolved\");rows[p].push({win:Number(t.outcome.kind===\"finish\"&&t.outcome.playerIndex===seat),pips:e.pipSum(t.hands[seat]),turns:t.turns,block:Number(t.outcome.kind===\"block\"),minus:t.outcome.playerIndex===seat?t.outcome.minus:0,initialDoubles:s.hands[seat].filter(x=>x[0]===x[1]).length,endDoubles:t.hands[seat].filter(x=>x[0]===x[1]).length})}}const summary=rows.map(rs=>{const avg=k=>rs.reduce((a,x)=>a+x[k],0)/N;const a=rs.map(x=>x.pips).sort((a,b)=>a-b);return {win:avg(\"win\"),pips:avg(\"pips\"),median:(a[299]+a[300])/2,turns:avg(\"turns\"),block:avg(\"block\"),minus:Object.fromEntries([0,-10,-20,-30,-40].map(m=>[m,rs.filter(x=>x.minus===m).length])),initialDoubles:avg(\"initialDoubles\"),endDoubles:avg(\"endDoubles\")}});const ds=rows[0].map((x,j)=>rows[1][j].win-x.win),delta=ds.reduce((a,b)=>a+b,0)/N,se=Math.sqrt(ds.reduce((a,b)=>a+(b-delta)**2,0)/(N-1)/N);return {N,rounds:2*N,seedRange:[start,start+attempts-1],redeals:attempts-N,summary,delta,se}}"
+}
