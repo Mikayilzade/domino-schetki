@@ -1,0 +1,122 @@
+{
+  "timestamp": "2026-12-04 07:52 Asia/Baku",
+  "engine": "qosha-research-0.5.3",
+  "rules": "qosa-1.0.0",
+  "blobs": {
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203"
+  },
+  "strategies": "Max played pips + immediate finish priority, focal seat only varies nonterminal double disposal penalty; opponents penalty zero.",
+  "result": {
+    "N": 900,
+    "rounds": 4500,
+    "seedRange": [
+      32800000,
+      32800922
+    ],
+    "redeals": 23,
+    "summary": [
+      {
+        "penalty": 0,
+        "win": 0.29555555555555557,
+        "pips": 4.176666666666667,
+        "median": 3,
+        "turns": 23.83,
+        "block": 0.02666666666666667,
+        "minus": {
+          "0": 852,
+          "-10": 46,
+          "-20": 2,
+          "-30": 0,
+          "-40": 0
+        },
+        "initialDoubles": 2.0011111111111113,
+        "endDoubles": 0.011111111111111112,
+        "delta": 0,
+        "se": 0
+      },
+      {
+        "penalty": 3,
+        "win": 0.33111111111111113,
+        "pips": 3.898888888888889,
+        "median": 3,
+        "turns": 23.99888888888889,
+        "block": 0.023333333333333334,
+        "minus": {
+          "0": 827,
+          "-10": 71,
+          "-20": 1,
+          "-30": 1,
+          "-40": 0
+        },
+        "initialDoubles": 2.0011111111111113,
+        "endDoubles": 0.013333333333333334,
+        "delta": 0.035555555555555556,
+        "se": 0.011492407053210356
+      },
+      {
+        "penalty": 5,
+        "win": 0.3688888888888889,
+        "pips": 3.6822222222222223,
+        "median": 3,
+        "turns": 24.24222222222222,
+        "block": 0.028888888888888888,
+        "minus": {
+          "0": 805,
+          "-10": 92,
+          "-20": 2,
+          "-30": 1,
+          "-40": 0
+        },
+        "initialDoubles": 2.0011111111111113,
+        "endDoubles": 0.017777777777777778,
+        "delta": 0.07333333333333333,
+        "se": 0.014797274665813718
+      },
+      {
+        "penalty": 8,
+        "win": 0.40555555555555556,
+        "pips": 3.5155555555555558,
+        "median": 2,
+        "turns": 24.677777777777777,
+        "block": 0.035555555555555556,
+        "minus": {
+          "0": 803,
+          "-10": 94,
+          "-20": 3,
+          "-30": 0,
+          "-40": 0
+        },
+        "initialDoubles": 2.0011111111111113,
+        "endDoubles": 0.01888888888888889,
+        "delta": 0.11,
+        "se": 0.016642919678634883
+      },
+      {
+        "penalty": 12,
+        "win": 0.39,
+        "pips": 3.6933333333333334,
+        "median": 2,
+        "turns": 25.107777777777777,
+        "block": 0.04,
+        "minus": {
+          "0": 801,
+          "-10": 95,
+          "-20": 4,
+          "-30": 0,
+          "-40": 0
+        },
+        "initialDoubles": 2.0011111111111113,
+        "endDoubles": 0.02,
+        "delta": 0.09444444444444444,
+        "se": 0.017612123715501776
+      }
+    ]
+  },
+  "limitations": "Exploratory isolated V8, not native gate. Global-ever-open, block allocation and loneZero provisional. Blocks no finish win; default opening, rotating focal seat, lexicographic tie break. Multiple exploratory comparisons; no match first-place or regret. Historical 180000 separate.",
+  "next": "Native gates; independently replicate best penalty with branch-symmetric tie breaks and opponents using double retention.",
+  "reproduction": "function experiment(e,i,rd){const N=900,start=32800000,penalties=[0,3,5,8,12];let attempts=0;const rows=penalties.map(()=>[]),key=a=>JSON.stringify([a.type,a.side,a.tile,a.numbers]);for(let j=0;j<N;j++){let s;do{s=i.initializeThreePlayerRound({seed:start+attempts++,isFirstRound:true})}while(s.kind===\"redeal\");const seat=j%3;for(let p=0;p<penalties.length;p++){const t=rd.runRound(s,(o,t)=>{const h=t.hands[t.currentPlayer];const score=a=>{const tiles=a.tiles||[a.tile];return e.pipSum(tiles)-(t.currentPlayer===seat&&tiles.length<h.length?penalties[p]*tiles.filter(x=>x[0]===x[1]).length:0)+(tiles.length===h.length?100:0)};return o.actions.slice().sort((a,b)=>score(b)-score(a)||key(a).localeCompare(key(b)))[0]});if(![\"finish\",\"block\"].includes(t.outcome.kind))throw Error(\"unresolved\");rows[p].push({win:Number(t.outcome.kind===\"finish\"&&t.outcome.playerIndex===seat),pips:e.pipSum(t.hands[seat]),turns:t.turns,block:Number(t.outcome.kind===\"block\"),minus:t.outcome.playerIndex===seat?t.outcome.minus:0,initialDoubles:s.hands[seat].filter(x=>x[0]===x[1]).length,endDoubles:t.hands[seat].filter(x=>x[0]===x[1]).length})}}const summary=rows.map((rs,p)=>{const avg=k=>rs.reduce((a,x)=>a+x[k],0)/N;const a=rs.map(x=>x.pips).sort((a,b)=>a-b);const ds=rs.map((x,j)=>x.win-rows[0][j].win),delta=ds.reduce((a,b)=>a+b,0)/N,se=Math.sqrt(ds.reduce((a,b)=>a+(b-delta)**2,0)/(N-1)/N);return {penalty:penalties[p],win:avg(\"win\"),pips:avg(\"pips\"),median:(a[N/2-1]+a[N/2])/2,turns:avg(\"turns\"),block:avg(\"block\"),minus:Object.fromEntries([0,-10,-20,-30,-40].map(m=>[m,rs.filter(x=>x.minus===m).length])),initialDoubles:avg(\"initialDoubles\"),endDoubles:avg(\"endDoubles\"),delta,se}});return {N,rounds:N*penalties.length,seedRange:[start,start+attempts-1],redeals:attempts-N,summary}}"
+}
