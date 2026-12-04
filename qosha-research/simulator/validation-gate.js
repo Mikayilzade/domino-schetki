@@ -54,7 +54,7 @@ const suites=[
   'hand-order-regression.js',
   'terminal-minus-integration-test.js',
   'branch-permutation-regression.js',
-  'round-conservation-regression.js',
+  'round-conservation-v2.js',
   'initializer-redeal-conservation-audit-test.js',
   'redeal-full-round-audit-test.js'
 ];
@@ -111,7 +111,7 @@ for(const name of suites){
     'hand-order-regression.js': p=>p.fixtures>=3&&p.comparisons>0&&p.transitions>0,
     'terminal-minus-integration-test.js': p=>p.terminalFixtures>=5&&p.verifiedTerminalActions>=5&&p.nonTerminalPrefixFixtures>=1&&[-10,-20,-30,-40].every(n=>p.minusValues?.includes(n)),
     'branch-permutation-regression.js': p=>p.fixtures>=4&&p.permutations===96&&p.actionTransitions>0&&p.coverageVerified===true,
-    'round-conservation-regression.js': p=>p.deals===1000&&p.stockFixtures>=3&&Array.isArray(p.seeds)&&p.seeds[0]===21000000&&p.seeds[1]===21000999&&Number.isInteger(p.blocks)&&p.blocks>=0&&p.blocks<=p.deals&&Number.isFinite(p.meanTurns)&&p.meanTurns>0&&p.meanTurns<=200,
+    'round-conservation-v2.js': p=>p.schema==='qosha-round-conservation/v2'&&p.uniqueAcceptedSeeds===1000&&p.uniqueAllocations===1000&&Number.isInteger(p.redeals)&&p.redeals>=0&&p.attemptSeeds?.[0]===21000000&&p.attemptSeeds?.[1]===21000999+p.redeals&&p.deals===1000&&p.stockFixtures>=3&&Array.isArray(p.seeds)&&p.seeds[0]===21000000&&p.seeds[1]===21000999&&Number.isInteger(p.blocks)&&p.blocks>=0&&p.blocks<=p.deals&&Number.isFinite(p.meanTurns)&&p.meanTurns>0&&p.meanTurns<=200,
     'initializer-redeal-conservation-audit-test.js': p=>p.seedDraws===24&&p.uniqueAllocations===24&&p.previousWinnerInitializations===72&&p.assertions>0,
     'redeal-full-round-audit-test.js': p=>p.rounds===24&&p.transitions>0&&p.inventorySnapshots===p.transitions+p.rounds&&p.assertions>0
   };
@@ -126,10 +126,10 @@ for(const name of suites){
 }
 const report={schema:'qosha-validation-gate/v1',executedAt:new Date().toISOString(),nodeVersion:process.version,engine:'qosha-research-0.5.3',
  rules:'recovered qosa-1.0.0 / 3x9 / provisional branch semantics',
- seedSet:'21000000..21000999 for conservation; opening stock seed selected by deterministic search',
+ seedSet:'21000000..21000999 policy seeds for conservation v2; monotonic deal attempts reported by suite; opening stock seed selected by deterministic search',
  strategies:['deterministic seeded legal-action selection for invariant smoke only'],
  sourceManifestSha256,sourceHashes,contractManifestSha256,contractHashes,preflight,suites:results,passed:preflight.passed&&results.every(x=>x.passed),
- dealsExecuted:(results.find(x=>x.suite==='round-conservation-regression.js')?.passed===true ? results.find(x=>x.suite==='round-conservation-regression.js').summary.deals : 0),
+ dealsExecuted:(results.find(x=>x.suite==='round-conservation-v2.js')?.passed===true ? results.find(x=>x.suite==='round-conservation-v2.js').summary.deals : 0),
  verifiedSuites:results.filter(x=>x.passed).length,
  failedSuites:results.filter(x=>!x.passed).map(x=>({suite:x.suite,exitCode:x.exitCode,signal:x.signal,spawnError:x.spawnError,validationError:x.summary?.validationError||null})),
  reportSha256:null};
@@ -149,3 +149,12 @@ report.validationFingerprintSha256=crypto.createHash('sha256').update(JSON.strin
 report.reportSha256=crypto.createHash('sha256').update(JSON.stringify(report)).digest('hex');
 console.log(JSON.stringify(report,null,2));
 if(!report.passed)process.exitCode=1;
+
+// 2026-12-05 02:54 Asia/Baku checkpoint: qosha-research-0.5.3 / recovered qosa-1.0.0.
+// Conservation v2 replaces v1 in the 17-suite gate; old source retained for replay.
+// Coverage predicate checked in isolated V8: 6/6 positive/negative cases, including
+// rejection of duplicate accepted seeds, duplicate allocations and inconsistent retry range.
+// No new deals or strategy rollouts; previous v2 1000-deal replay remains separate.
+// Recent strategy subtotal 15216; legacy 180000 separate. No new strategic finding.
+// Native full gate not executed; branch unlock, block allocation and loneZero provisional.
+// Next: native SHA-verified checkout, preflight and both gates/fingerprint replays.
