@@ -4,7 +4,7 @@
 
 const e=require('./engine');
 const {cloneRoundState}=require('./round-driver');
-const {actionKey,evaluateDecisionInWorld,aggregateWorlds}=require('./decision-regret');
+const {actionKey,evaluateDecisionInWorld,aggregateWorlds,aggregatePairedWorldsStrict}=require('./decision-regret');
 
 function mixSeed(seed){
   let x=Number(seed)>>>0;
@@ -70,11 +70,12 @@ function candidateKeys(state){
   const o=d.turnOptions(state.branchState,state.openingState,state.hands[state.currentPlayer],state.stock);
   return o.phase==='play'?o.actions.map(actionKey).sort():[];
 }
-function runHiddenWorlds(spec,{count=25,startSeed=0,continuationStrategy='closed-branch-control',maxTurns=200}={}){
+function runHiddenWorlds(spec,{count=25,startSeed=0,continuationStrategy='closed-branch-control',maxTurns=200,strictPairing=false}={}){
   // A batch must not silently wrap seeds, truncate fractional counts, or report a partial cohort.
   if(!Number.isSafeInteger(count)||count<1)throw new Error('count must be a positive safe integer');
   if(!Number.isSafeInteger(startSeed)||startSeed<0||startSeed>0xffffffff||count-1>0xffffffff-startSeed)
     throw new Error('world seed range must fit within 0..4294967295');
+  if(typeof strictPairing!=='boolean')throw new Error('strictPairing must be boolean');
   const results=[]; let expected=null;
   for(let i=0;i<count;i++){
     const seed=startSeed+i,world=sampleWorld(spec,seed),ks=candidateKeys(world);
@@ -82,6 +83,13 @@ function runHiddenWorlds(spec,{count=25,startSeed=0,continuationStrategy='closed
     else if(JSON.stringify(ks)!==JSON.stringify(expected))throw new Error('candidate set changed across hidden worlds');
     results.push(evaluateDecisionInWorld(world,{focalPlayer:spec.focalPlayer??0,continuationStrategy,seed,maxTurns}));
   }
-  return {worldCount:count,startSeed,candidateKeys:expected,aggregate:aggregateWorlds(results),results};
+  return {worldCount:count,startSeed,candidateKeys:expected,aggregate:strictPairing?aggregatePairedWorldsStrict(results):aggregateWorlds(results),results};
 }
 module.exports={mixSeed,allTiles,hiddenPool,sampleWorld,candidateKeys,runHiddenWorlds};
+
+// 2026-12-05 09:48 Asia/Baku: opt-in strictPairing routes new cohorts to strict aggregation;
+// legacy default unchanged. Isolated V8 routing checks with mocked evaluator/aggregators passed
+// (default, strict, invalid type). No gameplay deals or actual rollouts; seeds 0..1 used only
+// for mocked routing. Engine qosha-research-0.5.3 / qosa-1.0.0; strategy subtotal 15216,
+// legacy 180000 separate. Native gates not run; branch/block/loneZero provisional.
+// Next: real hidden-world strict integration fixture, then native checkout/gates.
