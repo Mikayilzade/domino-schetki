@@ -47,7 +47,27 @@ function execute() {
     [n, hash(fs.readFileSync(path.join(__dirname,'..',n)))]));
   assert.deepEqual(report.contractHashes, actualContracts, 'rules manifest must match checkout');
   assert.equal(report.contractManifestSha256, hash(JSON.stringify(actualContracts)));
-  assert.equal(report.suites.length, 17);
+  // Pin suite identities and order, not merely the count: a duplicated or stale
+  // suite can otherwise produce a reproducible but incomplete evidence report.
+  assert.deepEqual(report.suites.map(x => x.suite), [
+    'seed-deal-regression.js',
+    'five-player-deal-regression.js',
+    'four-branch-lock-kernel-test.js',
+    'draw-enabled-action-contract-test.js',
+    'mixed-finish-exhaustive-contract-test.js',
+    'opening-stock-regression.js',
+    'specific-double-starter-test.js',
+    'score-minus-regression.js',
+    'block-boundary-regression.js',
+    'pure-scoring-exhaustive-test.js',
+    'illegal-action-regression.js',
+    'hand-order-regression.js',
+    'terminal-minus-integration-test.js',
+    'branch-permutation-regression.js',
+    'round-conservation-v2.js',
+    'initializer-redeal-conservation-audit-test.js',
+    'redeal-full-round-audit-test.js'
+  ]);
   assert.equal(typeof report.preflight?.passed,'boolean','preflight evidence required');
   assert.equal(typeof report.validationFingerprintSha256, 'string');
   assert.match(report.validationFingerprintSha256, /^[0-9a-f]{64}$/);
