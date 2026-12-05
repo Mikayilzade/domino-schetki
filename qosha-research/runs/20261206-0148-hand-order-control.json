@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-06T01:48:00+04:00",
+  "engine": "qosha-research-0.5.3",
+  "rules": "recovered qosa-1.0.0",
+  "seedRange": [
+    36810000,
+    36810099
+  ],
+  "deals": 100,
+  "rollouts": 2000,
+  "stats": {
+    "random-legal": {
+      "pairs": 100,
+      "rawChanged": 100,
+      "coupledMismatch": 0,
+      "decisions": 2137,
+      "passes": 197,
+      "unresolved": 0
+    },
+    "min-hand-pips": {
+      "pairs": 100,
+      "rawChanged": 0,
+      "coupledMismatch": 0,
+      "decisions": 2165,
+      "passes": 148,
+      "unresolved": 0
+    },
+    "fast-doubles": {
+      "pairs": 100,
+      "rawChanged": 0,
+      "coupledMismatch": 0,
+      "decisions": 2263,
+      "passes": 80,
+      "unresolved": 0
+    },
+    "moderate-double-hold": {
+      "pairs": 100,
+      "rawChanged": 0,
+      "coupledMismatch": 0,
+      "decisions": 2149,
+      "passes": 170,
+      "unresolved": 0
+    },
+    "closed-branch-control": {
+      "pairs": 100,
+      "rawChanged": 0,
+      "coupledMismatch": 0,
+      "decisions": 2215,
+      "passes": 300,
+      "unresolved": 0
+    }
+  },
+  "hashes": {
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "strategy-runner": "b7078942bc8f5dac6a8b07494ae8aaeadbdb1f5f"
+  },
+  "method": "Initialize subsequent round with previousWinnerIndex=seed%3; reverse each hand after initialization. For each policy compare raw runs, then step coupled runs matching actions by type, side, to, tile, numbers; compare sorted hand keys, opened numbers and all other state fields. Same seeds across policies and controls; not independent.",
+  "limitations": "Actual fetched modules in isolated V8, not native gate. Branch unlock, block allocation, loneZero provisional. No strategy tournament additions; 15216 recent subtotal, 180000 legacy separate. No new win/pip/minus/regret estimates; diagnostic only.",
+  "next": "Canonicalize policy action ordering for random selection and audit deterministic ties; rerun hand-order and branch permutation controls; native checkout and gates remain priority."
+}
