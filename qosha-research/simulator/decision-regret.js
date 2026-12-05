@@ -86,4 +86,45 @@ function aggregateWorlds(results){
   return {worlds:results.filter(x=>x&&x.kind==='paired-world').length,byAction,regret:regretSummary(byAction)};
 }
 
-module.exports={actionKey,evaluateDecisionInWorld,aggregateWorlds,regretSummary};
+
+/**
+ * Strict opt-in aggregation for new cohorts. Legacy aggregateWorlds is unchanged.
+ * Reject incomplete pairing and censored outcomes rather than rank unequal samples.
+ */
+function aggregatePairedWorldsStrict(results){
+  if(!Array.isArray(results)||!results.length)throw new Error('empty paired cohort');
+  let expected=null;
+  for(const [i,world] of results.entries()){
+    if(world?.kind!=='paired-world'||!Array.isArray(world.candidates)||world.candidates.length<2)
+      throw new Error('invalid paired world '+i);
+    const keys=new Set();
+    for(const row of world.candidates){
+      if(typeof row.actionKey!=='string'||!row.actionKey||keys.has(row.actionKey))
+        throw new Error('invalid or duplicate candidate in world '+i);
+      keys.add(row.actionKey);
+      if(!['finish','block'].includes(row.outcome))throw new Error('nonterminal outcome in world '+i);
+      if(typeof row.focalFinishedFirst!=='boolean'||!Number.isFinite(row.focalRemainder)||row.focalRemainder<0||
+         ![0,-10,-20,-30,-40].includes(row.focalMinus)||
+         (row.focalFinishedFirst&&(row.outcome!=='finish'||row.focalRemainder!==0))||
+         (!row.focalFinishedFirst&&row.focalMinus!==0))
+        throw new Error('invalid candidate metrics in world '+i);
+    }
+    if(expected===null)expected=keys;
+    else if(keys.size!==expected.size||[...expected].some(k=>!keys.has(k)))
+      throw new Error('candidate set mismatch in world '+i);
+  }
+  // Legacy accumulator uses an ordinary object; reject inherited property keys.
+  if([...expected].some(k=>k in Object.prototype))throw new Error('unsafe candidate key');
+  return aggregateWorlds(results);
+}
+
+module.exports={actionKey,evaluateDecisionInWorld,aggregateWorlds,aggregatePairedWorldsStrict,regretSummary};
+
+// 2026-12-05 07:49 Asia/Baku research checkpoint: qosha-research-0.5.3 / qosa-1.0.0.
+// Strict opt-in paired aggregation passed 13 isolated V8 assertions (imports stubbed;
+// pure aggregation only). Complete/reordered pair accepted; empty, missing, duplicate,
+// substituted, unresolved, inconsistent metrics, unsafe keys and non-choice rejected.
+// Zero new deals, seeds, strategies or hidden-world samples; recent strategy subtotal
+// 15216, legacy 180000 separate. No new strategic finding or native gate pass.
+// Next: persistent regression suite and integrate strict API into new cohorts only.
+// Physical branch unlock, block allocation and loneZero remain provisional.
