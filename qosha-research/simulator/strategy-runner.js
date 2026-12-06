@@ -41,6 +41,14 @@ function orbitRandomAction(opts,state,ctx={}){
 }
 
 function chooseBy(name,opts,ctx={}){
+  if(name.endsWith('-orbit-v1')){
+    const base=name.slice(0,-9);
+    if(!BUILTIN_STRATEGIES.includes(base)||base==='random-legal')throw new Error('unknown orbit strategy '+name);
+    const originals=[...opts.actions].sort((a,b)=>orbitKey(a,ctx.state).localeCompare(orbitKey(b,ctx.state)));
+    const proxies=originals.map(a=>({...a,side:undefined}));
+    const selected=chooseBy(base,{...opts,actions:proxies},ctx);
+    return originals[proxies.indexOf(selected)];
+  }
   if(name==='random-legal-orbit-weighted-v1')return orbitRandomAction(opts,ctx.state,ctx);
   const actions=name==='random-legal-canonical-v1'?canonicalRandomActions(opts.actions):opts.actions;
   if(name==='random-legal'||name==='random-legal-canonical-v1'){
@@ -136,3 +144,13 @@ module.exports={orbitKey,orbitRandomAction,canonicalRandomKey,canonicalRandomAct
 // Legacy policies unchanged; opt-in only. No tournament or hidden-world additions; subtotal
 // 15216, legacy 180000 separate. Branch unlock, block allocation, loneZero provisional.
 // Next: native gate and matched-seat comparison against legacy and min-hand-pips.
+
+// 2026-12-06 13:50 Asia/Baku: opt-in deterministic orbit tie-break integration.
+// 20 subsequent-round seeds 37800000..37800019, previousWinnerIndex=seed%3.
+// All 24 branch permutations x both hand orders, four all-seat policies, cap 200.
+// Isolated V8 actual modules (not native gates): {"min-hand-pips":{"runs":960,"comparisons":940,"mismatch":0,"decisions":20736,"blocks":1,"minus":{"0":17,"-10":3},"pips":246,"turns":477},"fast-doubles":{"runs":960,"comparisons":940,"mismatch":0,"decisions":21504,"blocks":1,"minus":{"0":19,"-10":1},"pips":184,"turns":480},"moderate-double-hold":{"runs":960,"comparisons":940,"mismatch":0,"decisions":20736,"blocks":0,"minus":{"0":19,"-10":1},"pips":237,"turns":498},"closed-branch-control":{"runs":960,"comparisons":940,"mismatch":0,"decisions":21552,"blocks":0,"minus":{"0":16,"-10":4},"pips":281,"turns":522}}.
+// Full quotient trajectory signature: current player, turns, passes, outcome, sorted seat hands,
+// stock, openedNumbers, branch active/end multiset. No labeled equivariance claim.
+// No new strategic cohort; subtotal 15216, legacy 180000 separate. Branch unlock,
+// block allocation and loneZero provisional. Next: persist regression and paired comparisons
+// after native validation. No live PWA or Actions changes.
