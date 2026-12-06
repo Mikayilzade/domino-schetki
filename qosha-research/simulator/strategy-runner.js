@@ -10,9 +10,20 @@ function removedPips(action){return e.pipSum(tilesFor(action));}
 function removedDoubles(action){return tilesFor(action).filter(t=>t[0]===t[1]).length;}
 function stableKey(action){return `${action.type}:${(action.numbers||[]).join(',')}:${action.side||''}:${action.to??''}:${e.tileKey(action.tile||[0,0])}`;}
 
+// Opt-in hand-order invariant random policy; legacy random-legal is unchanged.
+function canonicalRandomKey(a){
+  return JSON.stringify([a.type,a.side??null,a.to??null,a.tile??null,a.numbers??[],a.tiles??[]]);
+}
+function canonicalRandomActions(actions){
+  const keyed=actions.map(a=>[canonicalRandomKey(a),a]);
+  keyed.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+  for(let i=1;i<keyed.length;i++)if(keyed[i-1][0]===keyed[i][0])throw new Error('duplicate canonical random action key');
+  return keyed.map(x=>x[1]);
+}
+
 function chooseBy(name,opts,ctx={}){
-  const actions=opts.actions;
-  if(name==='random-legal'){
+  const actions=name==='random-legal-canonical-v1'?canonicalRandomActions(opts.actions):opts.actions;
+  if(name==='random-legal'||name==='random-legal-canonical-v1'){
     const salt=ctx.salt||0;
     const h=e.mixSeed32((ctx.seed ^ Math.imul((ctx.rotation||0)+1,0x9e3779b9) ^ Math.imul((ctx.turns||0)+1,0x85ebca6b) ^ Math.imul((ctx.player||0)+1,0xc2b2ae35) ^ salt)>>>0);
     return actions[h%actions.length];
@@ -85,4 +96,13 @@ function runTournament({strategies,startSeed=0,count=1000,maxTurns=200,salt=0}){
 }
 function runMatchedBaseline(opts={}){return runTournament({...opts,strategies:['random-legal','min-hand-pips','fast-doubles']});}
 if(require.main===module){const count=Number(process.argv[2]||1000);console.log(JSON.stringify(runMatchedBaseline({count}),null,2));}
-module.exports={BUILTIN_STRATEGIES,chooseBy,runTournament,runMatchedBaseline};
+module.exports={canonicalRandomKey,canonicalRandomActions,BUILTIN_STRATEGIES,chooseBy,runTournament,runMatchedBaseline};
+
+// Validation 2026-12-06 04:51 Asia/Baku; engine 0.5.3 / qosa-1.0.0.
+// 200 subsequent-round deals, seeds 36900000..36900199, previousWinnerIndex=seed%3.
+// Original vs reversed hands, all seats same policy, 200-turn cap, 800 rollouts
+// (400 canonical, 400 legacy). Terminal outcome/turns/sorted seat hands compared.
+// Actual fetched CommonJS modules in isolated V8, not native Node: {"decisions":8810,"mismatch":0,"legacyMismatch":200,"blocks":9,"minus":{"0":187,"-10":13},"turns":4959,"duplicateRejected":true}.
+// No new tournament cohort; subtotal 15216, legacy 180000 separate. Branch labels
+// still enter the key; branch unlock, block allocation and loneZero provisional.
+// Next: native regression and branch-orbit distribution test; no rule changes.
