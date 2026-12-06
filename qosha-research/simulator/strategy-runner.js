@@ -21,7 +21,27 @@ function canonicalRandomActions(actions){
   return keyed.map(x=>x[1]);
 }
 
+
+/** Opt-in branch-orbit policy, weighted by labeled legal action multiplicity. */
+function orbitKey(a,state){
+  const b=a.side==null?null:state.branchState.branches[a.side];
+  if(a.side!=null&&!b)throw new Error('unknown action side');
+  return JSON.stringify([a.type,b?[b.active,b.end]:null,a.from??null,a.to??null,a.tile??null,a.numbers??[],a.tiles??[]]);
+}
+function orbitRandomAction(opts,state,ctx={}){
+  const groups=new Map();
+  for(const a of opts.actions){const k=orbitKey(a,state);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(a);}
+  const n=opts.actions.length;if(!n)throw new Error('empty actions');
+  const limit=Math.floor(0x100000000/n)*n;
+  const base=(ctx.seed ^ Math.imul((ctx.rotation||0)+1,0x9e3779b9) ^ Math.imul((state.turns||0)+1,0x85ebca6b) ^ Math.imul((state.currentPlayer||0)+1,0xc2b2ae35) ^ (ctx.salt||0))>>>0;
+  let h,i=0;do{h=e.mixSeed32((base+i++)>>>0);}while(h>=limit);
+  let index=h%n;
+  for(const k of [...groups.keys()].sort()){const g=groups.get(k);if(index<g.length)return g[index];index-=g.length;}
+  throw new Error('orbit index out of bounds');
+}
+
 function chooseBy(name,opts,ctx={}){
+  if(name==='random-legal-orbit-weighted-v1')return orbitRandomAction(opts,ctx.state,ctx);
   const actions=name==='random-legal-canonical-v1'?canonicalRandomActions(opts.actions):opts.actions;
   if(name==='random-legal'||name==='random-legal-canonical-v1'){
     const salt=ctx.salt||0;
@@ -64,7 +84,7 @@ function runTournament({strategies,startSeed=0,count=1000,maxTurns=200,salt=0}){
       const chooser=(opts,state)=>{
         const name=seatStrategy[state.currentPlayer],m=summary.byStrategy[name];
         m.actions++;if(opts.actions.length>1)m.choicePoints++;
-        const action=chooseBy(name,opts,{seed,rotation,turns:state.turns,player:state.currentPlayer,salt});
+        const action=chooseBy(name,opts,{seed,rotation,turns:state.turns,player:state.currentPlayer,salt,state});
         m.actionTypes[action.type]=(m.actionTypes[action.type]||0)+1;
         return action;
       };
@@ -96,7 +116,7 @@ function runTournament({strategies,startSeed=0,count=1000,maxTurns=200,salt=0}){
 }
 function runMatchedBaseline(opts={}){return runTournament({...opts,strategies:['random-legal','min-hand-pips','fast-doubles']});}
 if(require.main===module){const count=Number(process.argv[2]||1000);console.log(JSON.stringify(runMatchedBaseline({count}),null,2));}
-module.exports={canonicalRandomKey,canonicalRandomActions,BUILTIN_STRATEGIES,chooseBy,runTournament,runMatchedBaseline};
+module.exports={orbitKey,orbitRandomAction,canonicalRandomKey,canonicalRandomActions,BUILTIN_STRATEGIES,chooseBy,runTournament,runMatchedBaseline};
 
 // Validation 2026-12-06 04:51 Asia/Baku; engine 0.5.3 / qosa-1.0.0.
 // 200 subsequent-round deals, seeds 36900000..36900199, previousWinnerIndex=seed%3.
@@ -106,3 +126,13 @@ module.exports={canonicalRandomKey,canonicalRandomActions,BUILTIN_STRATEGIES,cho
 // No new tournament cohort; subtotal 15216, legacy 180000 separate. Branch labels
 // still enter the key; branch unlock, block allocation and loneZero provisional.
 // Next: native regression and branch-orbit distribution test; no rule changes.
+
+// 2026-12-06 08:48 Asia/Baku: orbit-weighted-v1 regression, engine 0.5.3 / qosa-1.0.0.
+// Seeds 37300000..37300059, 60 subsequent-round 3x9 deals, previousWinnerIndex=seed%3.
+// All 24 branch permutations crossed with original/reversed hands; all seats new policy.
+// Isolated V8 execution of six fetched modules, not native gate: {"rollouts":2880,"comparisons":2820,"decisions":62976,"blocks":2,"minus":{"0":56,"-10":4},"meanPips":6.555555555555555,"medianPips":5,"meanTurns":24.466666666666665}.
+// Full quotient trajectories matched; no labeled equivariance claim. Rejection removes
+// direct modulo truncation for uniform input; deterministic hash stream is not proven independent.
+// Legacy policies unchanged; opt-in only. No tournament or hidden-world additions; subtotal
+// 15216, legacy 180000 separate. Branch unlock, block allocation, loneZero provisional.
+// Next: native gate and matched-seat comparison against legacy and min-hand-pips.
