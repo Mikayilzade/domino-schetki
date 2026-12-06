@@ -497,3 +497,8 @@ Per policy: rollouts / comparisons / mismatches / play decisions / reference blo
 - closed-branch-control: 720 / 690 / 0 / 15288 / 0 / {0:15,-10:14,-20:1} / 577 / 784.
 
 Total 2880 rollouts, 2760 paired comparisons, 61560 play decisions, zero trajectory mismatches. Mean terminal pips per seat 4.31/3.59/5.17/6.41; mean turns 23.67/23.93/23.10/26.13 respectively. All-seat self-play, not head-to-head; no strategy superiority inferred. Median, regret, double-specific effects not measured. Hand reversal confounded with nonidentity branch permutations; no claim of exact labeled equivariance. Prototype not integrated into runner; no rule changes. Source blobs engine 82e5bd544a57683d5b4f7812beb2d4abf80da894, initializer 2fad29e516454580ec9a06115354e9866f3096e6, round-driver fbaad78865adbddde1ea6651e6a501dc0bde3203, turn-kernel 94657896e1f8e471ceb2e9a65d1842b6102dff18, turn-dispatcher 55b0bcf3f1653c64b4e06bc95d7e917a480562a0, strategy-runner b8779c898b1a244220e44c038d914c408bdb7ae8. Recent strategy subtotal 15216 unchanged; legacy 180000 separate; no new hidden worlds. Native gates remain unexecuted; branch unlock, block allocation and loneZero provisional. Next: persist opt-in deterministic orbit tie-break policies and cross all permutations with both hand orders; then compare matched seat rotations against original policies after validation. No live PWA or Actions changes.
+
+
+## 2026-12-06 14:53 Asia/Baku — deterministic orbit regression
+
+See [run report](runs/20261206-1453-deterministic-orbit-regression.md): 5760 diagnostic runs, 5640 comparisons, zero mismatches; native gate pending.
