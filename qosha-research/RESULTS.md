@@ -556,3 +556,93 @@ Reproduction:
 ```js
 function experiment(e,i,r,d,s,h){const start=38700000,N=80,W=24,policy="closed-branch-control-orbit-v1",rows=[];let rollouts=0;for(let seed=start;seed<start+N;seed++){let st=i.initializeThreePlayerRound({seed,isFirstRound:false,previousWinnerIndex:seed%3});const choose=(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer});while(!st.outcome&&st.turns<200){const p=st.currentPlayer,hand=st.hands[p],o=d.turnOptions(st.branchState,st.openingState,hand,st.stock);if(hand.length>=3&&hand.length<=5&&o.phase==="play"&&!st.stock.length){const a=o.actions.filter(x=>x.type==="single"&&x.tile[0]!==x.tile[1]),b=o.actions.filter(x=>x.type==="double-sequence");if(a.length&&b.length&&!o.actions.some(x=>x.type==="mixed-finish")){const acts=[choose({...o,actions:a},st),choose({...o,actions:b},st)],used=new Set(st.hands.flat().map(e.tileKey)),known=h.allTiles().filter(t=>!used.has(e.tileKey(t))),spec={focalPlayer:p,focalHand:hand,knownTiles:known,hiddenHandSizes:st.hands.map(x=>x.length),stockSize:0,visibleState:{...st,hands:st.hands.map((x,j)=>j===p?x:[])}};const arms=[[],[]];for(let w=0;w<W;w++){const ws=900000000+(seed-start)*W+w,world=h.sampleWorld(spec,ws);for(let j=0;j<2;j++){const end=r.runRound(r.stepRound(world,()=>acts[j]),choose);if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");const win=+(end.outcome.kind==="finish"&&end.outcome.playerIndex===p);arms[j].push({win,pips:e.pipSum(end.hands[p]),minus:win?end.outcome.minus||0:0,block:+(end.outcome.kind==="block"),turns:end.turns-st.turns});rollouts++;}}rows.push({seed,hand:hand.length,target:hand.some(t=>t[0]===t[1]&&t[0]===acts[0].to),arms});break;}}st=r.stepRound(st,choose);}}const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;return{start,N,W,eligible:rows.length,rollouts,groups:[["all",x=>true],["target",x=>x.target],["other",x=>!x.target]].map(([name,f])=>{const z=rows.filter(f),n=z.length;if(!n)return{name,n};const ds=z.map(x=>mean(x.arms[0].map(y=>y.win))-mean(x.arms[1].map(y=>y.win))),m=mean(ds);return{name,n,delta:m,half:1.96*Math.sqrt(ds.reduce((a,b)=>a+(b-m)**2,0)/(n*(n-1))),arms:[0,1].map(j=>{const a=z.flatMap(x=>x.arms[j]),p=a.map(x=>x.pips).sort((a,b)=>a-b);return{win:mean(a.map(x=>x.win)),pips:mean(p),median:(p[Math.floor((p.length-1)/2)]+p[Math.floor(p.length/2)])/2,minus:Object.fromEntries([-10,-20,-30,-40].map(k=>[k,a.filter(x=>x.minus===k).length])),block:mean(a.map(x=>x.block)),turns:mean(a.map(x=>x.turns)),regret:mean(ds.map(x=>Math.max(0,j===0?-x:x)))}})}})}}
 ```
+
+
+# 2026-12-06 23:50 Asia/Baku — exact pass-conditioned retention
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Isolated V8 CommonJS adapter, native gates pending. 3x9 subsequent rounds; trace generation uses existing pass-history-conditioned-support (even min-pips, odd fast-doubles), continuation closed-branch-control-orbit-v1. Latest eligible snapshot per seed with 3–5 focal stones, both opponents <=3, prior opponent pass, both single and double-sequence candidates, no mixed finish. Exact labeled hidden allocations, equal weight per position; compare uniform prior and no-stock pass-compatible subset using identical rollouts. No opponent-choice likelihood. Actual allocation verified in conditioned support. Branch unlock global-ever-open provisional, block winner unassigned, loneZero unresolved. Ranking flips count strict sign reversals only. No native gate or physical rule validation. Strategy subtotal 15216 unchanged, previous diagnostic 10670 plus 558 new continuations; legacy 180000 separate. Next: compare all legal actions and quantify ranking changes in larger hands; native gates priority. No PWA or Actions changes.
+
+Results:
+```json
+{
+  "start": 38800000,
+  "N": 250,
+  "positions": 28,
+  "worlds": 279,
+  "rollouts": 558,
+  "accepted": 121,
+  "changedSupport": 19,
+  "rankingFlips": 1,
+  "metrics": [
+    [
+      {
+        "win": 0.5101190476190476,
+        "pips": 2.8392857142857144,
+        "minus": 0.2785714285714285,
+        "block": 0,
+        "turns": 5.722023809523811
+      },
+      {
+        "win": 0.17857142857142858,
+        "pips": 4.252380952380954,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.378571428571427
+      }
+    ],
+    [
+      {
+        "win": 0.5648809523809524,
+        "pips": 2.532738095238095,
+        "minus": 0.2886904761904762,
+        "block": 0,
+        "turns": 5.824404761904761
+      },
+      {
+        "win": 0.2470238095238095,
+        "pips": 3.998214285714286,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.501190476190475
+      }
+    ]
+  ],
+  "selectedSeeds": [
+    38800004,
+    38800010,
+    38800013,
+    38800018,
+    38800028,
+    38800055,
+    38800056,
+    38800060,
+    38800066,
+    38800070,
+    38800078,
+    38800088,
+    38800126,
+    38800134,
+    38800136,
+    38800147,
+    38800158,
+    38800167,
+    38800172,
+    38800178,
+    38800186,
+    38800190,
+    38800192,
+    38800207,
+    38800212,
+    38800217,
+    38800218,
+    38800249
+  ]
+}
+```
+
+Source blobs: {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c","hidden-world-enumeration":"9227b23653cf34e56d93f442a692f52c60b33039","pass-history-conditioned-support":"3355d3294c6fca8c586efada4487b3ba748a8749"}.
+
+Reproduction (load named modules e,p,a,d,rd,s):
+```js
+function experiment(e,p,a,d,rd,s){const start=38800000,N=250,policy="closed-branch-control-orbit-v1",rows=[];let worlds=0,rollouts=0;for(let seed=start;seed<start+N;seed++){const round=p.simulateSeed(seed);for(const snap of round.eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],o=d.turnOptions(st.branchState,st.openingState,h,st.stock);if(h.length<3||h.length>5||o.actions.some(x=>x.type==="mixed-finish"))continue;const singles=o.actions.filter(x=>x.type==="single"&&x.tile[0]!==x.tile[1]), doubles=o.actions.filter(x=>x.type==="double-sequence");if(!singles.length||!doubles.length)continue;const choose=(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer});const acts=[choose({...o,actions:singles},st),choose({...o,actions:doubles},st)], seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0});const vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);const ok=snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t))));const arms=acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),choose);if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");const win=+(end.outcome.kind==="finish"&&end.outcome.playerIndex===f);return {win,pips:e.pipSum(end.hands[f]),minus:win?end.outcome.minus||0:0,block:+(end.outcome.kind==="block"),turns:end.turns-st.turns}});vals.push({ok,arms});worlds++;rollouts+=2;}if(!vals.some(x=>x.ok))throw Error("empty support");const actual=alloc.findIndex(w=>seats.every((j,k)=>w.hiddenHands[k].map(e.tileKey).sort().join()===st.hands[j].map(e.tileKey).sort().join()));if(actual<0||!vals[actual].ok)throw Error("actual excluded");rows.push({seed,vals});break;}}const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;const stats=(row,condition)=>{const v=row.vals.filter(x=>!condition||x.ok);return [0,1].map(j=>{const z=v.map(x=>x.arms[j]);return {win:mean(z.map(x=>x.win)),pips:mean(z.map(x=>x.pips)),minus:mean(z.map(x=>+(x.minus<0))),block:mean(z.map(x=>x.block)),turns:mean(z.map(x=>x.turns))}})};const pairs=rows.map(row=>[stats(row,false),stats(row,true)]);return {start,N,positions:rows.length,worlds,rollouts,accepted:rows.reduce((n,r)=>n+r.vals.filter(x=>x.ok).length,0),changedSupport:rows.filter(r=>r.vals.some(x=>!x.ok)).length,rankingFlips:pairs.filter(([u,c])=>(u[0].win-u[1].win)*(c[0].win-c[1].win)<0).length,metrics:[0,1].map(k=>[0,1].map(j=>Object.fromEntries(["win","pips","minus","block","turns"].map(m=>[m,mean(pairs.map(x=>x[k][j][m]))])))),selectedSeeds:rows.map(x=>x.seed)}}
+```
