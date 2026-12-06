@@ -646,3 +646,2464 @@ Reproduction (load named modules e,p,a,d,rd,s):
 ```js
 function experiment(e,p,a,d,rd,s){const start=38800000,N=250,policy="closed-branch-control-orbit-v1",rows=[];let worlds=0,rollouts=0;for(let seed=start;seed<start+N;seed++){const round=p.simulateSeed(seed);for(const snap of round.eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],o=d.turnOptions(st.branchState,st.openingState,h,st.stock);if(h.length<3||h.length>5||o.actions.some(x=>x.type==="mixed-finish"))continue;const singles=o.actions.filter(x=>x.type==="single"&&x.tile[0]!==x.tile[1]), doubles=o.actions.filter(x=>x.type==="double-sequence");if(!singles.length||!doubles.length)continue;const choose=(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer});const acts=[choose({...o,actions:singles},st),choose({...o,actions:doubles},st)], seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0});const vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);const ok=snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t))));const arms=acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),choose);if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");const win=+(end.outcome.kind==="finish"&&end.outcome.playerIndex===f);return {win,pips:e.pipSum(end.hands[f]),minus:win?end.outcome.minus||0:0,block:+(end.outcome.kind==="block"),turns:end.turns-st.turns}});vals.push({ok,arms});worlds++;rollouts+=2;}if(!vals.some(x=>x.ok))throw Error("empty support");const actual=alloc.findIndex(w=>seats.every((j,k)=>w.hiddenHands[k].map(e.tileKey).sort().join()===st.hands[j].map(e.tileKey).sort().join()));if(actual<0||!vals[actual].ok)throw Error("actual excluded");rows.push({seed,vals});break;}}const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;const stats=(row,condition)=>{const v=row.vals.filter(x=>!condition||x.ok);return [0,1].map(j=>{const z=v.map(x=>x.arms[j]);return {win:mean(z.map(x=>x.win)),pips:mean(z.map(x=>x.pips)),minus:mean(z.map(x=>+(x.minus<0))),block:mean(z.map(x=>x.block)),turns:mean(z.map(x=>x.turns))}})};const pairs=rows.map(row=>[stats(row,false),stats(row,true)]);return {start,N,positions:rows.length,worlds,rollouts,accepted:rows.reduce((n,r)=>n+r.vals.filter(x=>x.ok).length,0),changedSupport:rows.filter(r=>r.vals.some(x=>!x.ok)).length,rankingFlips:pairs.filter(([u,c])=>(u[0].win-u[1].win)*(c[0].win-c[1].win)<0).length,metrics:[0,1].map(k=>[0,1].map(j=>Object.fromEntries(["win","pips","minus","block","turns"].map(m=>[m,mean(pairs.map(x=>x[k][j][m]))])))),selectedSeeds:rows.map(x=>x.seed)}}
 ```
+
+
+## 2026-12-07 00:50 Asia/Baku — all-action exact pass-conditioned ranking
+
+Engine qosha-research-0.5.3 / qosa-1.0.0; isolated V8 CommonJS adapter, native gates pending. 3x9 subsequent rounds; existing simulateSeed trace policy, closed-branch-control-orbit-v1 continuation. Latest eligible snapshot per seed, 3–6 focal stones, all legal actions. Exact labeled allocations; actual allocation verified compatible. Uniform vs pass-conditioned action selected by maximum win probability, then minimum mean pips, then action order. Evaluate both on conditioned support; equal position weighting. In-sample oracle comparison, not prospective realized advantage; no opponent-choice likelihood; branch unlock/block allocation/loneZero provisional. Strategy subtotal 15216 unchanged; prior diagnostics 11228 plus 2530 new continuations; legacy 180000 separate. Next: replicate ranking changes with alternative continuation and independent worlds, native gates priority. No PWA or Actions changes.
+
+Source blobs {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c","hidden-world-enumeration":"9227b23653cf34e56d93f442a692f52c60b33039","pass-history-conditioned-support":"3355d3294c6fca8c586efada4487b3ba748a8749"}.
+
+Results:
+```json
+{
+  "start": 38900000,
+  "N": 350,
+  "positions": 105,
+  "worlds": 769,
+  "accepted": 432,
+  "rollouts": 2530,
+  "changedSupport": 63,
+  "choiceChanges": 9,
+  "strictWinChanges": 1,
+  "meanRegret": 0.002380952380952381,
+  "metrics": [
+    {
+      "win": 0.2598412698412699,
+      "pips": 3.921111111111111,
+      "minus": 0.08873015873015873,
+      "block": 0.012698412698412698,
+      "turns": 4.844444444444444
+    },
+    {
+      "win": 0.26222222222222225,
+      "pips": 3.814761904761905,
+      "minus": 0.08873015873015873,
+      "block": 0.012698412698412698,
+      "turns": 4.861111111111111
+    }
+  ],
+  "rows": [
+    {
+      "seed": 38900008,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 10.666666666666666,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.6666666666666665
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 10.666666666666666,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.6666666666666665
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900009,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900010,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900012,
+      "actions": 5,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900014,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.6666666666666666,
+        "pips": 1.6666666666666667,
+        "minus": 0.5,
+        "block": 0,
+        "turns": 4.833333333333333
+      },
+      "conditioned": {
+        "win": 0.6666666666666666,
+        "pips": 1.6666666666666667,
+        "minus": 0.5,
+        "block": 0,
+        "turns": 4.833333333333333
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900015,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 7,
+        "minus": 0,
+        "block": 0.3333333333333333,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 7,
+        "minus": 0,
+        "block": 0.3333333333333333,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900016,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.3333333333333333,
+        "pips": 1.3333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.666666666666667
+      },
+      "conditioned": {
+        "win": 0.3333333333333333,
+        "pips": 1.3333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.666666666666667
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900018,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.75
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.75
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900021,
+      "actions": 5,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900022,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 7.666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.6666666666666665
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 7.666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.6666666666666665
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900023,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900024,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.16666666666666666,
+        "pips": 5.333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0.16666666666666666,
+        "pips": 5.333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900028,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900033,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 17,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 17,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900034,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 4,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 4,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900037,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900040,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.75
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.75
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900043,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900044,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900049,
+      "actions": 4,
+      "ui": 3,
+      "ci": 3,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.75,
+        "pips": 0.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.5
+      },
+      "conditioned": {
+        "win": 0.75,
+        "pips": 0.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900050,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.2,
+        "pips": 3.2,
+        "minus": 0.1,
+        "block": 0,
+        "turns": 5.1
+      },
+      "conditioned": {
+        "win": 0.2,
+        "pips": 3.2,
+        "minus": 0.1,
+        "block": 0,
+        "turns": 5.1
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900054,
+      "actions": 6,
+      "ui": 3,
+      "ci": 3,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900061,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.25
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.25
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900062,
+      "actions": 7,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900065,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.2,
+        "pips": 4.6,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.2
+      },
+      "conditioned": {
+        "win": 0.2,
+        "pips": 4.6,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.2
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900070,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.5,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.5
+      },
+      "conditioned": {
+        "win": 0.5,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900072,
+      "actions": 3,
+      "ui": 0,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 1.666666666666667,
+      "uniform": {
+        "win": 0,
+        "pips": 4.666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900074,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900079,
+      "actions": 3,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 1.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 1.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900080,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900089,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.5,
+        "pips": 0.5,
+        "minus": 0,
+        "block": 0.25,
+        "turns": 7.75
+      },
+      "conditioned": {
+        "win": 0.5,
+        "pips": 0.5,
+        "minus": 0,
+        "block": 0.25,
+        "turns": 7.75
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900090,
+      "actions": 4,
+      "ui": 3,
+      "ci": 3,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900092,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900097,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900102,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.75,
+        "pips": 0.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.5
+      },
+      "conditioned": {
+        "win": 0.75,
+        "pips": 0.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900110,
+      "actions": 6,
+      "ui": 0,
+      "ci": 3,
+      "regret": 0,
+      "pipDifference": 5,
+      "uniform": {
+        "win": 0,
+        "pips": 13,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 8,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900112,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900120,
+      "actions": 4,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 9,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 9,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900121,
+      "actions": 3,
+      "ui": 1,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900126,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900128,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.3333333333333333,
+        "pips": 4.333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.666666666666667
+      },
+      "conditioned": {
+        "win": 0.3333333333333333,
+        "pips": 4.333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.666666666666667
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900130,
+      "actions": 8,
+      "ui": 0,
+      "ci": 7,
+      "regret": 0,
+      "pipDifference": 2,
+      "uniform": {
+        "win": 0,
+        "pips": 18,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 16,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900131,
+      "actions": 6,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 15,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 15,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900146,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900147,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 3.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 3.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900148,
+      "actions": 7,
+      "ui": 5,
+      "ci": 5,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.7,
+        "pips": 0.9,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.4
+      },
+      "conditioned": {
+        "win": 0.7,
+        "pips": 0.9,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.4
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900149,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 1,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 1,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900150,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2.3333333333333335,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2.3333333333333335,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900152,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900153,
+      "actions": 5,
+      "ui": 4,
+      "ci": 3,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900155,
+      "actions": 3,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900156,
+      "actions": 4,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2.3333333333333335,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2.3333333333333335,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900159,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900160,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0.25,
+        "block": 0,
+        "turns": 6.25
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0.25,
+        "block": 0,
+        "turns": 6.25
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900161,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0.25,
+        "turns": 6.75
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0.25,
+        "turns": 6.75
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900162,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900170,
+      "actions": 3,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900185,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 1.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 1.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900187,
+      "actions": 6,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.3,
+        "pips": 4.2,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.2
+      },
+      "conditioned": {
+        "win": 0.3,
+        "pips": 4.2,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.2
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900190,
+      "actions": 6,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900192,
+      "actions": 5,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.166666666666667
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.166666666666667
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900200,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900202,
+      "actions": 7,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900204,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 5.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.75
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 5.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.75
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900210,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.166666666666667
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.166666666666667
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900212,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 4.666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.166666666666667
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 4.666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.166666666666667
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900215,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.16666666666666666,
+        "pips": 1.6666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.833333333333333
+      },
+      "conditioned": {
+        "win": 0.16666666666666666,
+        "pips": 1.6666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.833333333333333
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900216,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.6,
+        "pips": 2.4,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.6
+      },
+      "conditioned": {
+        "win": 0.6,
+        "pips": 2.4,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.6
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900219,
+      "actions": 3,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 3.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 3.75,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.25
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900224,
+      "actions": 3,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 7,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 7,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900226,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.75,
+        "pips": 1.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.75
+      },
+      "conditioned": {
+        "win": 0.75,
+        "pips": 1.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 6.75
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900232,
+      "actions": 4,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900233,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 1,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 1,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900238,
+      "actions": 4,
+      "ui": 0,
+      "ci": 2,
+      "regret": 0.25,
+      "pipDifference": -2.5,
+      "uniform": {
+        "win": 0,
+        "pips": 1,
+        "minus": 0,
+        "block": 0,
+        "turns": 5
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 3.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.75
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900242,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 2.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 2.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900246,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.666666666666667
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.666666666666667
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900248,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 1.6666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 1.6666666666666667,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.333333333333333
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900250,
+      "actions": 4,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900259,
+      "actions": 8,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900261,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.2,
+        "pips": 2.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0.2,
+        "pips": 2.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900262,
+      "actions": 4,
+      "ui": 3,
+      "ci": 3,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900264,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.25
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 4.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 4.25
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900266,
+      "actions": 7,
+      "ui": 3,
+      "ci": 3,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 5.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.25
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 5.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.25
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900268,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900270,
+      "actions": 4,
+      "ui": 0,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 2,
+      "uniform": {
+        "win": 0,
+        "pips": 8,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 3
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900271,
+      "actions": 4,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.16666666666666666,
+        "pips": 2.5,
+        "minus": 0,
+        "block": 0.5,
+        "turns": 6.333333333333333
+      },
+      "conditioned": {
+        "win": 0.16666666666666666,
+        "pips": 2.5,
+        "minus": 0,
+        "block": 0.5,
+        "turns": 6.333333333333333
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900281,
+      "actions": 4,
+      "ui": 2,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 1,
+      "uniform": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900282,
+      "actions": 4,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900286,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.3333333333333333,
+        "pips": 2,
+        "minus": 0.16666666666666666,
+        "block": 0,
+        "turns": 5.833333333333333
+      },
+      "conditioned": {
+        "win": 0.3333333333333333,
+        "pips": 2,
+        "minus": 0.16666666666666666,
+        "block": 0,
+        "turns": 5.833333333333333
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900288,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 6,
+        "minus": 0,
+        "block": 0,
+        "turns": 2
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900289,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 2,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900290,
+      "actions": 3,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900306,
+      "actions": 3,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 8.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.25
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 8.25,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.25
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900310,
+      "actions": 4,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900313,
+      "actions": 4,
+      "ui": 2,
+      "ci": 2,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900315,
+      "actions": 4,
+      "ui": 2,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 2,
+      "uniform": {
+        "win": 0,
+        "pips": 5,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 6
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900318,
+      "actions": 3,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.3333333333333335
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 10,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.3333333333333335
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900324,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.25,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0.25,
+        "pips": 3,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900328,
+      "actions": 4,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.75,
+        "pips": 1.75,
+        "minus": 0.3,
+        "block": 0,
+        "turns": 8.75
+      },
+      "conditioned": {
+        "win": 0.75,
+        "pips": 1.75,
+        "minus": 0.3,
+        "block": 0,
+        "turns": 8.75
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900331,
+      "actions": 5,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900332,
+      "actions": 2,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0.16666666666666666,
+        "pips": 1.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "conditioned": {
+        "win": 0.16666666666666666,
+        "pips": 1.5,
+        "minus": 0,
+        "block": 0,
+        "turns": 5.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900338,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 1,
+        "block": 0,
+        "turns": 4
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900340,
+      "actions": 3,
+      "ui": 1,
+      "ci": 1,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 4,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.5
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 4,
+        "minus": 0,
+        "block": 0,
+        "turns": 3.5
+      },
+      "changed": true
+    },
+    {
+      "seed": 38900341,
+      "actions": 8,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "conditioned": {
+        "win": 1,
+        "pips": 0,
+        "minus": 0,
+        "block": 0,
+        "turns": 7
+      },
+      "changed": false
+    },
+    {
+      "seed": 38900346,
+      "actions": 2,
+      "ui": 0,
+      "ci": 0,
+      "regret": 0,
+      "pipDifference": 0,
+      "uniform": {
+        "win": 0,
+        "pips": 7.333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 2.8333333333333335
+      },
+      "conditioned": {
+        "win": 0,
+        "pips": 7.333333333333333,
+        "minus": 0,
+        "block": 0,
+        "turns": 2.8333333333333335
+      },
+      "changed": false
+    }
+  ]
+}
+```
+
+Reproduction (modules e,p,a,d,rd,s):
+```js
+function experiment(e,p,a,d,rd,s){const start=38900000,N=350,policy="closed-branch-control-orbit-v1",rows=[];let worlds=0,accepted=0,rollouts=0;const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;for(let seed=start;seed<start+N;seed++){const round=p.simulateSeed(seed);for(const snap of round.eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],o=d.turnOptions(st.branchState,st.openingState,h,st.stock);if(h.length<3||h.length>6||o.actions.length<2)continue;const acts=o.actions,seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0});const choose=(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer});const vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);const ok=snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t))));const arms=acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),choose);if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");const win=+(end.outcome.kind==="finish"&&end.outcome.playerIndex===f);return {win,pips:e.pipSum(end.hands[f]),minus:win?end.outcome.minus||0:0,block:+(end.outcome.kind==="block"),turns:end.turns-st.turns}});vals.push({ok,arms});worlds++;accepted+=+ok;rollouts+=acts.length;}const actual=alloc.findIndex(w=>seats.every((j,k)=>w.hiddenHands[k].map(e.tileKey).sort().join()===st.hands[j].map(e.tileKey).sort().join()));if(actual<0||!vals[actual].ok)throw Error("actual excluded");const stats=v=>acts.map((_,j)=>{let z=v.map(x=>x.arms[j]);return {win:mean(z.map(x=>x.win)),pips:mean(z.map(x=>x.pips)),minus:mean(z.map(x=>+(x.minus<0))),block:mean(z.map(x=>x.block)),turns:mean(z.map(x=>x.turns))}});const u=stats(vals),c=stats(vals.filter(x=>x.ok));const best=z=>z.map((x,j)=>j).sort((i,j)=>z[j].win-z[i].win||z[i].pips-z[j].pips||i-j)[0];const ui=best(u),ci=best(c);rows.push({seed,actions:acts.length,ui,ci,regret:c[ci].win-c[ui].win,pipDifference:c[ui].pips-c[ci].pips,uniform:c[ui],conditioned:c[ci],changed:vals.some(x=>!x.ok)});break;}}return {start,N,positions:rows.length,worlds,accepted,rollouts,changedSupport:rows.filter(x=>x.changed).length,choiceChanges:rows.filter(x=>x.ui!==x.ci).length,strictWinChanges:rows.filter(x=>x.regret>1e-12).length,meanRegret:mean(rows.map(x=>x.regret)),metrics:["uniform","conditioned"].map(k=>Object.fromEntries(["win","pips","minus","block","turns"].map(m=>[m,mean(rows.map(x=>x[k][m]))]))),rows}}
+```
