@@ -7665,3 +7665,77 @@ Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Isolated V8 module execution
 ```
 
 Next: test score-floor-aware opponent minus by seat and actual score scenarios; native gates remain priority.
+
+
+## 2026-12-07 21:46 Asia/Baku — score-floor-aware finish proxy
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Isolated V8 CommonJS execution, native gates not run. Latest eligible position per independent seed, exact pass-conditioned labeled worlds, identical worlds and continuation policies across candidates. Score contexts are focal/clockwise/other; minimize worst-policy finish-win regret, then worst-policy mean own remainder minus own realizable finish bonus plus opponent realizable finish bonus, each capped at current score. This is a declared proxy, not match ranking; ignores opponent remaining pips, bust and block allocation. Branch unlock, block allocation and loneZero remain provisional. Recent strategy subtotal 15216 unchanged; legacy 180000 separate. No live PWA or Actions changes.
+
+```json
+{
+  "start": 42200000,
+  "N": 350,
+  "policies": [
+    "min-hand-pips-orbit-v1",
+    "fast-doubles-orbit-v1",
+    "closed-branch-control-orbit-v1"
+  ],
+  "contexts": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      50,
+      5,
+      80
+    ],
+    [
+      50,
+      80,
+      5
+    ],
+    [
+      95,
+      40,
+      40
+    ]
+  ],
+  "positions": 109,
+  "worlds": 422,
+  "rollouts": 4359,
+  "summary": [
+    {
+      "changed": 0,
+      "meanProxyGain": 0,
+      "meanPipCost": 0,
+      "examples": []
+    },
+    {
+      "changed": 0,
+      "meanProxyGain": 0,
+      "meanPipCost": 0,
+      "examples": []
+    },
+    {
+      "changed": 0,
+      "meanProxyGain": 0,
+      "meanPipCost": 0,
+      "examples": []
+    },
+    {
+      "changed": 0,
+      "meanProxyGain": 0,
+      "meanPipCost": 0,
+      "examples": []
+    }
+  ]
+}
+```
+
+Reproduction (module exports in order engine, round-driver, turn-dispatcher, strategy-runner, hidden-world-enumeration, pass-history-conditioned-support):
+```js
+function run(e,rd,d,s,a,p){const start=42200000,N=350,policies=["min-hand-pips-orbit-v1","fast-doubles-orbit-v1","closed-branch-control-orbit-v1"],contexts=[[0,0,0],[50,5,80],[50,80,5],[95,40,40]],rows=[];let worlds=0,rollouts=0;const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;for(let seed=start;seed<start+N;seed++){for(const snap of p.simulateSeed(seed).eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],acts=d.turnOptions(st.branchState,st.openingState,h,st.stock).actions;if(h.length<3||h.length>6||acts.length<2)continue;const seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0});const vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);if(!snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t)))))continue;worlds++;vals.push(policies.map(policy=>acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer}));if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");rollouts++;const winner=end.outcome.kind==="finish"?end.outcome.playerIndex:-1;return {win:+(winner===f),pips:e.pipSum(end.hands[f]),winner,minus:winner<0?0:-(end.outcome.minus||0)}})));}if(!vals.length)throw Error("empty");const scores=acts.map((_,j)=>{const z=policies.map((_,k)=>vals.map(v=>v[k][j]));return {j,regret:Math.max(...z.map((v,k)=>Math.max(...acts.map((_,l)=>mean(vals.map(w=>w[k][l].win))))-mean(v.map(x=>x.win)))),pips:Math.max(...z.map(v=>mean(v.map(x=>x.pips)))),cost:contexts.map(c=>Math.max(...z.map(v=>mean(v.map(x=>x.pips+(x.winner===f?-Math.min(c[0],x.minus):x.winner===seats[0]?Math.min(c[1],x.minus):x.winner===seats[1]?Math.min(c[2],x.minus):0))))))}});const base=scores.slice().sort((x,y)=>x.regret-y.regret||x.pips-y.pips||x.j-y.j)[0];const picks=contexts.map((_,k)=>scores.slice().sort((x,y)=>x.regret-y.regret||x.cost[k]-y.cost[k]||x.j-y.j)[0]);rows.push({seed,base,picks});break;}}return {start,N,policies,contexts,positions:rows.length,worlds,rollouts,summary:contexts.map((_,k)=>({changed:rows.filter(x=>x.base.j!==x.picks[k].j).length,meanProxyGain:mean(rows.map(x=>x.base.cost[k]-x.picks[k].cost[k])),meanPipCost:mean(rows.map(x=>x.picks[k].pips-x.base.pips)),examples:rows.filter(x=>x.base.j!==x.picks[k].j).slice(0,5)}))}}
+```
+Next: evaluate score-context effects with explicit finish-only score-event order sensitivity; native validation remains priority.
