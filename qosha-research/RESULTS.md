@@ -7739,3 +7739,699 @@ Reproduction (module exports in order engine, round-driver, turn-dispatcher, str
 function run(e,rd,d,s,a,p){const start=42200000,N=350,policies=["min-hand-pips-orbit-v1","fast-doubles-orbit-v1","closed-branch-control-orbit-v1"],contexts=[[0,0,0],[50,5,80],[50,80,5],[95,40,40]],rows=[];let worlds=0,rollouts=0;const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;for(let seed=start;seed<start+N;seed++){for(const snap of p.simulateSeed(seed).eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],acts=d.turnOptions(st.branchState,st.openingState,h,st.stock).actions;if(h.length<3||h.length>6||acts.length<2)continue;const seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0});const vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);if(!snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t)))))continue;worlds++;vals.push(policies.map(policy=>acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer}));if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");rollouts++;const winner=end.outcome.kind==="finish"?end.outcome.playerIndex:-1;return {win:+(winner===f),pips:e.pipSum(end.hands[f]),winner,minus:winner<0?0:-(end.outcome.minus||0)}})));}if(!vals.length)throw Error("empty");const scores=acts.map((_,j)=>{const z=policies.map((_,k)=>vals.map(v=>v[k][j]));return {j,regret:Math.max(...z.map((v,k)=>Math.max(...acts.map((_,l)=>mean(vals.map(w=>w[k][l].win))))-mean(v.map(x=>x.win)))),pips:Math.max(...z.map(v=>mean(v.map(x=>x.pips)))),cost:contexts.map(c=>Math.max(...z.map(v=>mean(v.map(x=>x.pips+(x.winner===f?-Math.min(c[0],x.minus):x.winner===seats[0]?Math.min(c[1],x.minus):x.winner===seats[1]?Math.min(c[2],x.minus):0))))))}});const base=scores.slice().sort((x,y)=>x.regret-y.regret||x.pips-y.pips||x.j-y.j)[0];const picks=contexts.map((_,k)=>scores.slice().sort((x,y)=>x.regret-y.regret||x.cost[k]-y.cost[k]||x.j-y.j)[0]);rows.push({seed,base,picks});break;}}return {start,N,policies,contexts,positions:rows.length,worlds,rollouts,summary:contexts.map((_,k)=>({changed:rows.filter(x=>x.base.j!==x.picks[k].j).length,meanProxyGain:mean(rows.map(x=>x.base.cost[k]-x.picks[k].cost[k])),meanPipCost:mean(rows.map(x=>x.picks[k].pips-x.base.pips)),examples:rows.filter(x=>x.base.j!==x.picks[k].j).slice(0,5)}))}}
 ```
 Next: evaluate score-context effects with explicit finish-only score-event order sensitivity; native validation remains priority.
+
+
+## 2026-12-07 22:51 Asia/Baku — bust-first conservative diagnostic
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Isolated V8 execution, not native gates. Same exact pass-conditioned labeled worlds and continuation policies across actions; latest eligible position per independent seed. Compare baseline minimax finish-win regret then pips with bust-first selection: worst policy mean of worst of six sequential PWA v16 score-entry orders. Block unscored; pessimistically count as risk 1, so risk is an upper-bound proxy, not actual bust probability. Finish scoring mapping provisional; branch unlock, block allocation and loneZero unresolved. orderSensitive counts rollout-context pairs, not independent deals. Recent strategy subtotal 15216 unchanged; legacy 180000 separate. No live PWA or Actions changes.
+
+```json
+{
+  "result": {
+    "start": 42300000,
+    "N": 350,
+    "policies": [
+      "min-hand-pips-orbit-v1",
+      "fast-doubles-orbit-v1",
+      "closed-branch-control-orbit-v1"
+    ],
+    "contexts": [
+      [
+        95,
+        40,
+        40
+      ],
+      [
+        40,
+        95,
+        40
+      ],
+      [
+        40,
+        40,
+        95
+      ],
+      [
+        95,
+        95,
+        95
+      ]
+    ],
+    "positions": 110,
+    "worlds": 469,
+    "rollouts": 5688,
+    "blocks": 45,
+    "orderSensitive": 525,
+    "summary": [
+      {
+        "changed": 7,
+        "meanRiskReduction": 0.02272727272727273,
+        "meanRegretCost": 0.01575757575757576,
+        "examples": [
+          {
+            "seed": 42300038,
+            "base": {
+              "j": 1,
+              "regret": 0,
+              "pips": 5.333333333333333,
+              "risk": [
+                0.6666666666666666,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            "picks": [
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              }
+            ]
+          },
+          {
+            "seed": 42300108,
+            "base": {
+              "j": 0,
+              "regret": 0.09999999999999998,
+              "pips": 2.2,
+              "risk": [
+                0.1,
+                0,
+                0,
+                0.1
+              ]
+            },
+            "picks": [
+              {
+                "j": 1,
+                "regret": 0.10000000000000003,
+                "pips": 1.4,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.09999999999999998,
+                "pips": 2.2,
+                "risk": [
+                  0.1,
+                  0,
+                  0,
+                  0.1
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.09999999999999998,
+                "pips": 2.2,
+                "risk": [
+                  0.1,
+                  0,
+                  0,
+                  0.1
+                ]
+              },
+              {
+                "j": 1,
+                "regret": 0.10000000000000003,
+                "pips": 1.4,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "seed": 42300199,
+            "base": {
+              "j": 4,
+              "regret": 0,
+              "pips": 3.25,
+              "risk": [
+                0.5,
+                0,
+                0,
+                0.5
+              ]
+            },
+            "picks": [
+              {
+                "j": 0,
+                "regret": 0.25,
+                "pips": 5,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "j": 4,
+                "regret": 0,
+                "pips": 3.25,
+                "risk": [
+                  0.5,
+                  0,
+                  0,
+                  0.5
+                ]
+              },
+              {
+                "j": 4,
+                "regret": 0,
+                "pips": 3.25,
+                "risk": [
+                  0.5,
+                  0,
+                  0,
+                  0.5
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.25,
+                "pips": 5,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "changed": 2,
+        "meanRiskReduction": 0.00909090909090909,
+        "meanRegretCost": 0.0030303030303030303,
+        "examples": [
+          {
+            "seed": 42300038,
+            "base": {
+              "j": 1,
+              "regret": 0,
+              "pips": 5.333333333333333,
+              "risk": [
+                0.6666666666666666,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            "picks": [
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              }
+            ]
+          },
+          {
+            "seed": 42300236,
+            "base": {
+              "j": 2,
+              "regret": 0,
+              "pips": 3,
+              "risk": [
+                0.6666666666666666,
+                0.6666666666666666,
+                0.6666666666666666,
+                0.6666666666666666
+              ]
+            },
+            "picks": [
+              {
+                "j": 2,
+                "regret": 0,
+                "pips": 3,
+                "risk": [
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666
+                ]
+              },
+              {
+                "j": 5,
+                "regret": 0,
+                "pips": 5.666666666666667,
+                "risk": [
+                  0.6666666666666666,
+                  0,
+                  0,
+                  0.6666666666666666
+                ]
+              },
+              {
+                "j": 5,
+                "regret": 0,
+                "pips": 5.666666666666667,
+                "risk": [
+                  0.6666666666666666,
+                  0,
+                  0,
+                  0.6666666666666666
+                ]
+              },
+              {
+                "j": 2,
+                "regret": 0,
+                "pips": 3,
+                "risk": [
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "changed": 2,
+        "meanRiskReduction": 0.00909090909090909,
+        "meanRegretCost": 0.0030303030303030303,
+        "examples": [
+          {
+            "seed": 42300038,
+            "base": {
+              "j": 1,
+              "regret": 0,
+              "pips": 5.333333333333333,
+              "risk": [
+                0.6666666666666666,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            "picks": [
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              }
+            ]
+          },
+          {
+            "seed": 42300236,
+            "base": {
+              "j": 2,
+              "regret": 0,
+              "pips": 3,
+              "risk": [
+                0.6666666666666666,
+                0.6666666666666666,
+                0.6666666666666666,
+                0.6666666666666666
+              ]
+            },
+            "picks": [
+              {
+                "j": 2,
+                "regret": 0,
+                "pips": 3,
+                "risk": [
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666
+                ]
+              },
+              {
+                "j": 5,
+                "regret": 0,
+                "pips": 5.666666666666667,
+                "risk": [
+                  0.6666666666666666,
+                  0,
+                  0,
+                  0.6666666666666666
+                ]
+              },
+              {
+                "j": 5,
+                "regret": 0,
+                "pips": 5.666666666666667,
+                "risk": [
+                  0.6666666666666666,
+                  0,
+                  0,
+                  0.6666666666666666
+                ]
+              },
+              {
+                "j": 2,
+                "regret": 0,
+                "pips": 3,
+                "risk": [
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666,
+                  0.6666666666666666
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "changed": 7,
+        "meanRiskReduction": 0.02272727272727273,
+        "meanRegretCost": 0.01575757575757576,
+        "examples": [
+          {
+            "seed": 42300038,
+            "base": {
+              "j": 1,
+              "regret": 0,
+              "pips": 5.333333333333333,
+              "risk": [
+                0.6666666666666666,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            "picks": [
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.3333333333333333,
+                "pips": 3.3333333333333335,
+                "risk": [
+                  0.16666666666666666,
+                  0,
+                  0,
+                  0.16666666666666666
+                ]
+              }
+            ]
+          },
+          {
+            "seed": 42300108,
+            "base": {
+              "j": 0,
+              "regret": 0.09999999999999998,
+              "pips": 2.2,
+              "risk": [
+                0.1,
+                0,
+                0,
+                0.1
+              ]
+            },
+            "picks": [
+              {
+                "j": 1,
+                "regret": 0.10000000000000003,
+                "pips": 1.4,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.09999999999999998,
+                "pips": 2.2,
+                "risk": [
+                  0.1,
+                  0,
+                  0,
+                  0.1
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.09999999999999998,
+                "pips": 2.2,
+                "risk": [
+                  0.1,
+                  0,
+                  0,
+                  0.1
+                ]
+              },
+              {
+                "j": 1,
+                "regret": 0.10000000000000003,
+                "pips": 1.4,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "seed": 42300199,
+            "base": {
+              "j": 4,
+              "regret": 0,
+              "pips": 3.25,
+              "risk": [
+                0.5,
+                0,
+                0,
+                0.5
+              ]
+            },
+            "picks": [
+              {
+                "j": 0,
+                "regret": 0.25,
+                "pips": 5,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "j": 4,
+                "regret": 0,
+                "pips": 3.25,
+                "risk": [
+                  0.5,
+                  0,
+                  0,
+                  0.5
+                ]
+              },
+              {
+                "j": 4,
+                "regret": 0,
+                "pips": 3.25,
+                "risk": [
+                  0.5,
+                  0,
+                  0,
+                  0.5
+                ]
+              },
+              {
+                "j": 0,
+                "regret": 0.25,
+                "pips": 5,
+                "risk": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "blobs": {
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "strategy-runner": "511e02ea7b3d33c34c04457a21e3c1b82706b07c",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "hidden-world-enumeration": "9227b23653cf34e56d93f442a692f52c60b33039",
+    "pass-history-conditioned-support": "3355d3294c6fca8c586efada4487b3ba748a8749",
+    "finish-score-match-integration-v16": "b6dd80cb2df07cea22b93220dd05f54b3c320682",
+    "finish-score-match-integration": "c65202f6efa9d13fc41cbddffa9ed2134f53dd23",
+    "match-scoring": "8e91a87672cca56d65fa6ac6e07d4eb3589d019b",
+    "match-scoring-v16": "d6512c3fa683db5df7cdff53f57246a82788b093"
+  }
+}
+```
+
+Reproduction (module exports engine, round-driver, turn-dispatcher, strategy-runner, hidden-world-enumeration, pass-history-conditioned-support, finish-score-match-integration-v16):
+```js
+function(e,rd,d,s,a,p,m){const start=42300000,N=350,policies=["min-hand-pips-orbit-v1","fast-doubles-orbit-v1","closed-branch-control-orbit-v1"],contexts=[[95,40,40],[40,95,40],[40,40,95],[95,95,95]],orders=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],rows=[];let worlds=0,rollouts=0,blocks=0,orderSensitive=0;const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;for(let seed=start;seed<start+N;seed++){for(const snap of p.simulateSeed(seed).eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],acts=d.turnOptions(st.branchState,st.openingState,h,st.stock).actions;if(h.length<3||h.length>6||acts.length<2)continue;const seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0}),vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);if(!snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t)))))continue;worlds++;vals.push(policies.map(policy=>acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer}));if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");rollouts++;blocks+=+(end.outcome.kind==="block");const risks=contexts.map(c=>{if(end.outcome.kind==="block")return null;const entities=st.hands.map((_,i)=>({id:String(i),score:c[[f,...seats].indexOf(i)],exploded:false}));const b=orders.map(seatOrder=>+m.applyFinishOutcomeToMatch(entities,end.outcome,{seatOrder}).entities[f].exploded);orderSensitive+=+(Math.min(...b)!==Math.max(...b));return Math.max(...b)});return {win:+(end.outcome.kind==="finish"&&end.outcome.playerIndex===f),pips:e.pipSum(end.hands[f]),risks}})));}if(!vals.length)throw Error("empty");const scores=acts.map((_,j)=>{const z=policies.map((_,k)=>vals.map(v=>v[k][j]));return {j,regret:Math.max(...z.map((v,k)=>Math.max(...acts.map((_,l)=>mean(vals.map(w=>w[k][l].win))))-mean(v.map(x=>x.win)))),pips:Math.max(...z.map(v=>mean(v.map(x=>x.pips)))),risk:contexts.map((_,k)=>Math.max(...z.map(v=>mean(v.map(x=>x.risks[k]??1)))))}});const base=scores.slice().sort((x,y)=>x.regret-y.regret||x.pips-y.pips||x.j-y.j)[0];const picks=contexts.map((_,k)=>scores.slice().sort((x,y)=>x.risk[k]-y.risk[k]||x.regret-y.regret||x.pips-y.pips||x.j-y.j)[0]);rows.push({seed,base,picks});break;}}return {start,N,policies,contexts,positions:rows.length,worlds,rollouts,blocks,orderSensitive,summary:contexts.map((_,k)=>({changed:rows.filter(x=>x.base.j!==x.picks[k].j).length,meanRiskReduction:mean(rows.map(x=>x.base.risk[k]-x.picks[k].risk[k])),meanRegretCost:mean(rows.map(x=>x.picks[k].regret-x.base.regret)),examples:rows.filter(x=>x.base.j!==x.picks[k].j).slice(0,3)}))}}
+```
+Next: separate block uncertainty bounds from bust risk, and prioritize native checkout validation.
