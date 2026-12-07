@@ -5526,3 +5526,2106 @@ function experiment(e,p,a,d,rd,s){const start=39000000,N=350,policy="fast-double
 ## 2026-12-07 15:45 Asia/Baku — minimax win-regret diagnostic
 
 Engine qosha-research-0.5.3 / qosa-1.0.0; isolated V8 adapter, native gates pending. Reused 350 seeds 39000000..39000349, exact pass-conditioned labeled allocations, same position selection as preceding holdout. Policies min-hand-pips-orbit-v1, fast-doubles-orbit-v1. For each action compute maximum across policies of (policy-optimal finish probability minus action finish probability); choose minimum, first action on ties. Block not counted as win; branch unlock, block allocation and loneZero provisional. This is in-sample diagnostic, not prospective performance. Strategy subtotal 15216 unchanged; legacy 180000 separate. Source blobs {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c","hidden-world-enumeration":"9227b23653cf34e56d93f442a692f52c60b33039","pass-history-conditioned-support":"3355d3294c6fca8c586efada4487b3ba748a8749"}. Results {"positions":103,"worlds":380,"rollouts":2562,"common":102,"improved":[2,0],"worst":0.25,"exceptions":[{"seed":39000009,"n":4,"robust":0,"picks":[1,0],"worst":0,"baseline":[0.25,0]},{"seed":39000032,"n":4,"robust":0,"picks":[0,1],"worst":0.25,"baseline":[0.25,0.25]},{"seed":39000120,"n":10,"robust":0,"picks":[2,0],"worst":0,"baseline":[0.1,0]}]}. Next: independent seed holdout and pip-aware tie-break; native gates remain priority. No live PWA or Actions changes.
+
+
+## 2026-12-07 19:54 Asia/Baku — opponent-minus tie-break holdout
+
+Engine qosha-research-0.5.3 / qosa-1.0.0; isolated V8 CommonJS adapter, native gates pending. Exact pass-conditioned labeled allocations, one late position per seed, block not counted as win. Compare minimax win regret then worst mean pips, with and without additional worst opponent-minus probability/severity tie-break. In-sample policy-model diagnostic, not prospective performance. Branch unlock, block allocation and loneZero provisional. Strategy subtotal 15216 unchanged; legacy 180000 separate. Source blobs {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c","hidden-world-enumeration":"9227b23653cf34e56d93f442a692f52c60b33039","pass-history-conditioned-support":"3355d3294c6fca8c586efada4487b3ba748a8749"}.
+
+Results:
+```json
+{
+  "start": 42000000,
+  "N": 350,
+  "policies": [
+    "min-hand-pips-orbit-v1",
+    "fast-doubles-orbit-v1",
+    "closed-branch-control-orbit-v1"
+  ],
+  "positions": 115,
+  "worlds": 484,
+  "rollouts": 5178,
+  "changed": 0,
+  "riskImproved": 0,
+  "meanRiskReduction": 0,
+  "meanSeverityReduction": 0,
+  "rows": [
+    {
+      "seed": 42000000,
+      "worlds": 10,
+      "base": {
+        "j": 5,
+        "regret": 0,
+        "pips": 2.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 5,
+        "regret": 0,
+        "pips": 2.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000002,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 6,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 6,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000004,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000005,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000008,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000012,
+      "worlds": 4,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000016,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000017,
+      "worlds": 4,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 0.75,
+        "risk": 0.25,
+        "severity": 2.5
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 0.75,
+        "risk": 0.25,
+        "severity": 2.5
+      }
+    },
+    {
+      "seed": 42000019,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000026,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000027,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000037,
+      "worlds": 3,
+      "base": {
+        "j": 3,
+        "regret": 0,
+        "pips": 1.6666666666666667,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 3,
+        "regret": 0,
+        "pips": 1.6666666666666667,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000039,
+      "worlds": 6,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000042,
+      "worlds": 6,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.166666666666667,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.166666666666667,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000044,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000046,
+      "worlds": 4,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 13,
+        "risk": 0.25,
+        "severity": 2.5
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 13,
+        "risk": 0.25,
+        "severity": 2.5
+      }
+    },
+    {
+      "seed": 42000048,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2.25,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2.25,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000051,
+      "worlds": 2,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000058,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000072,
+      "worlds": 4,
+      "base": {
+        "j": 3,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 3,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000073,
+      "worlds": 4,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000075,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5.75,
+        "risk": 0.25,
+        "severity": 2.5
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5.75,
+        "risk": 0.25,
+        "severity": 2.5
+      }
+    },
+    {
+      "seed": 42000076,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000077,
+      "worlds": 4,
+      "base": {
+        "j": 5,
+        "regret": 0,
+        "pips": 4.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 5,
+        "regret": 0,
+        "pips": 4.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000078,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000081,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.9,
+        "risk": 0.1,
+        "severity": 1
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.9,
+        "risk": 0.1,
+        "severity": 1
+      }
+    },
+    {
+      "seed": 42000084,
+      "worlds": 1,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000085,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 13,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 13,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000086,
+      "worlds": 1,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000087,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000092,
+      "worlds": 6,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1.3333333333333333,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1.3333333333333333,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000097,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000111,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000112,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.9,
+        "risk": 0.1,
+        "severity": 1
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.9,
+        "risk": 0.1,
+        "severity": 1
+      }
+    },
+    {
+      "seed": 42000113,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.75,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.75,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000118,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2.5,
+        "risk": 0.25,
+        "severity": 2.5
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2.5,
+        "risk": 0.25,
+        "severity": 2.5
+      }
+    },
+    {
+      "seed": 42000120,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000122,
+      "worlds": 10,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 0.4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 0.4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000125,
+      "worlds": 6,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.6666666666666665,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.6666666666666665,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000126,
+      "worlds": 1,
+      "base": {
+        "j": 5,
+        "regret": 0,
+        "pips": 6,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 5,
+        "regret": 0,
+        "pips": 6,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000127,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000132,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000146,
+      "worlds": 6,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000148,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000152,
+      "worlds": 10,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3.8,
+        "risk": 0.2,
+        "severity": 2
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3.8,
+        "risk": 0.2,
+        "severity": 2
+      }
+    },
+    {
+      "seed": 42000153,
+      "worlds": 4,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000154,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000159,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000160,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.4,
+        "risk": 0.3,
+        "severity": 3
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.4,
+        "risk": 0.3,
+        "severity": 3
+      }
+    },
+    {
+      "seed": 42000172,
+      "worlds": 3,
+      "base": {
+        "j": 3,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 3,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000174,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2.25,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2.25,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000176,
+      "worlds": 10,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 1.6,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 1.6,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000177,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000182,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000184,
+      "worlds": 1,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000186,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0.6666666666666666,
+        "severity": 6.666666666666667
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0.6666666666666666,
+        "severity": 6.666666666666667
+      }
+    },
+    {
+      "seed": 42000187,
+      "worlds": 10,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 1.3,
+        "risk": 0.1,
+        "severity": 1
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 1.3,
+        "risk": 0.1,
+        "severity": 1
+      }
+    },
+    {
+      "seed": 42000188,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 1,
+        "severity": 10
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 1,
+        "severity": 10
+      }
+    },
+    {
+      "seed": 42000192,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000194,
+      "worlds": 1,
+      "base": {
+        "j": 3,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 3,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000196,
+      "worlds": 10,
+      "base": {
+        "j": 4,
+        "regret": 0,
+        "pips": 1.4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 4,
+        "regret": 0,
+        "pips": 1.4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000199,
+      "worlds": 4,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 0.5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000202,
+      "worlds": 6,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.666666666666667,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4.666666666666667,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000206,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000210,
+      "worlds": 1,
+      "base": {
+        "j": 3,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 3,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000218,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.6,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.6,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000219,
+      "worlds": 4,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000222,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000228,
+      "worlds": 4,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 4.25,
+        "risk": 0.25,
+        "severity": 2.5
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 4.25,
+        "risk": 0.25,
+        "severity": 2.5
+      }
+    },
+    {
+      "seed": 42000230,
+      "worlds": 4,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0.25,
+        "severity": 2.5
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0.25,
+        "severity": 2.5
+      }
+    },
+    {
+      "seed": 42000235,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000239,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.9,
+        "risk": 0.3,
+        "severity": 3
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0.9,
+        "risk": 0.3,
+        "severity": 3
+      }
+    },
+    {
+      "seed": 42000240,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000241,
+      "worlds": 1,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000243,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000244,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000246,
+      "worlds": 1,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000248,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000252,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000254,
+      "worlds": 1,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000256,
+      "worlds": 4,
+      "base": {
+        "j": 3,
+        "regret": 0,
+        "pips": 14.75,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 3,
+        "regret": 0,
+        "pips": 14.75,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000257,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1.75,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 1.75,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000260,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000262,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.3333333333333335,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.3333333333333335,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000263,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000264,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 10,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 10,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000266,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000271,
+      "worlds": 3,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000274,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000277,
+      "worlds": 2,
+      "base": {
+        "j": 3,
+        "regret": 0,
+        "pips": 6,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 3,
+        "regret": 0,
+        "pips": 6,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000278,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000280,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000283,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000284,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5.666666666666667,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 5.666666666666667,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000292,
+      "worlds": 3,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 9,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000294,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000295,
+      "worlds": 4,
+      "base": {
+        "j": 5,
+        "regret": 0,
+        "pips": 3.75,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 5,
+        "regret": 0,
+        "pips": 3.75,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000300,
+      "worlds": 10,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8.5,
+        "risk": 0.1,
+        "severity": 1
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 8.5,
+        "risk": 0.1,
+        "severity": 1
+      }
+    },
+    {
+      "seed": 42000302,
+      "worlds": 3,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000304,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 7,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000309,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 6.75,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 6.75,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000314,
+      "worlds": 10,
+      "base": {
+        "j": 1,
+        "regret": 0.1,
+        "pips": 1.6,
+        "risk": 0.3,
+        "severity": 3
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0.1,
+        "pips": 1.6,
+        "risk": 0.3,
+        "severity": 3
+      }
+    },
+    {
+      "seed": 42000316,
+      "worlds": 4,
+      "base": {
+        "j": 1,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0.5,
+        "severity": 5
+      },
+      "anti": {
+        "j": 1,
+        "regret": 0,
+        "pips": 2,
+        "risk": 0.5,
+        "severity": 5
+      }
+    },
+    {
+      "seed": 42000317,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000318,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 10,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 10,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000320,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 10,
+        "risk": 1,
+        "severity": 10
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 10,
+        "risk": 1,
+        "severity": 10
+      }
+    },
+    {
+      "seed": 42000324,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000325,
+      "worlds": 4,
+      "base": {
+        "j": 4,
+        "regret": 0,
+        "pips": 0.75,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 4,
+        "regret": 0,
+        "pips": 0.75,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000328,
+      "worlds": 4,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.5,
+        "risk": 0.5,
+        "severity": 5
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3.5,
+        "risk": 0.5,
+        "severity": 5
+      }
+    },
+    {
+      "seed": 42000331,
+      "worlds": 1,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000337,
+      "worlds": 4,
+      "base": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3.25,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 2,
+        "regret": 0,
+        "pips": 3.25,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000338,
+      "worlds": 20,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 0,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000341,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000342,
+      "worlds": 1,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 3,
+        "risk": 0,
+        "severity": 0
+      }
+    },
+    {
+      "seed": 42000344,
+      "worlds": 2,
+      "base": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      },
+      "anti": {
+        "j": 0,
+        "regret": 0,
+        "pips": 4,
+        "risk": 0,
+        "severity": 0
+      }
+    }
+  ]
+}
+```
+
+Reproduction (arguments are exports of the named modules):
+```js
+function experiment(e,rd,d,s,a,p){const start=42000000,N=350,policies=["min-hand-pips-orbit-v1","fast-doubles-orbit-v1","closed-branch-control-orbit-v1"],rows=[];let worlds=0,rollouts=0;const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;for(let seed=start;seed<start+N;seed++){for(const snap of p.simulateSeed(seed).eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],acts=d.turnOptions(st.branchState,st.openingState,h,st.stock).actions;if(h.length<3||h.length>6||acts.length<2)continue;const seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0});const vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);if(!snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t)))))continue;worlds++;vals.push(policies.map(policy=>acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer}));if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");rollouts++;const win=end.outcome.kind==="finish"&&end.outcome.playerIndex===f;return {win:+win,pips:e.pipSum(end.hands[f]),risk:+(end.outcome.kind==="finish"&&!win&&end.outcome.minus<0),severity:end.outcome.kind==="finish"&&!win?-(end.outcome.minus||0):0}})));}if(!vals.length)throw Error("empty");const stats=policies.map((_,k)=>acts.map((_,j)=>Object.fromEntries(["win","pips","risk","severity"].map(m=>[m,mean(vals.map(v=>v[k][j][m]))]))));const scores=acts.map((_,j)=>({j,regret:Math.max(...stats.map(z=>Math.max(...z.map(x=>x.win))-z[j].win)),pips:Math.max(...stats.map(z=>z[j].pips)),risk:Math.max(...stats.map(z=>z[j].risk)),severity:Math.max(...stats.map(z=>z[j].severity))}));const cmp=(x,y)=>x.regret-y.regret||x.pips-y.pips;const base=scores.slice().sort((x,y)=>cmp(x,y)||x.j-y.j)[0],anti=scores.slice().sort((x,y)=>cmp(x,y)||x.risk-y.risk||x.severity-y.severity||x.j-y.j)[0];rows.push({seed,worlds:vals.length,base,anti});break;}}return {start,N,policies,positions:rows.length,worlds,rollouts,changed:rows.filter(x=>x.base.j!==x.anti.j).length,riskImproved:rows.filter(x=>x.anti.risk<x.base.risk).length,meanRiskReduction:mean(rows.map(x=>x.base.risk-x.anti.risk)),meanSeverityReduction:mean(rows.map(x=>x.base.severity-x.anti.severity)),rows}}
+```
+Next: test anti-minus as a trade-off rather than only a tie-break, with explicit score-context assumptions; native gates remain priority. No live PWA or Actions changes.
