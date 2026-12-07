@@ -7629,3 +7629,39 @@ Reproduction (arguments are exports of the named modules):
 function experiment(e,rd,d,s,a,p){const start=42000000,N=350,policies=["min-hand-pips-orbit-v1","fast-doubles-orbit-v1","closed-branch-control-orbit-v1"],rows=[];let worlds=0,rollouts=0;const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;for(let seed=start;seed<start+N;seed++){for(const snap of p.simulateSeed(seed).eligible.slice().reverse()){const st=snap.state,f=st.currentPlayer,h=st.hands[f],acts=d.turnOptions(st.branchState,st.openingState,h,st.stock).actions;if(h.length<3||h.length>6||acts.length<2)continue;const seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...h].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t))),alloc=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(j=>st.hands[j].length),stockSize:0});const vals=[];for(const w of alloc){const world=rd.cloneRoundState(st);seats.forEach((j,k)=>world.hands[j]=w.hiddenHands[k]);if(!snap.passHistory.every(pass=>!p.passTimeHand(world.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t)))))continue;worlds++;vals.push(policies.map(policy=>acts.map(act=>{const end=rd.runRound(rd.stepRound(world,()=>act),(o,t)=>s.chooseBy(policy,o,{seed,state:t,turns:t.turns,player:t.currentPlayer}));if(!["finish","block"].includes(end.outcome.kind))throw Error("unresolved");rollouts++;const win=end.outcome.kind==="finish"&&end.outcome.playerIndex===f;return {win:+win,pips:e.pipSum(end.hands[f]),risk:+(end.outcome.kind==="finish"&&!win&&end.outcome.minus<0),severity:end.outcome.kind==="finish"&&!win?-(end.outcome.minus||0):0}})));}if(!vals.length)throw Error("empty");const stats=policies.map((_,k)=>acts.map((_,j)=>Object.fromEntries(["win","pips","risk","severity"].map(m=>[m,mean(vals.map(v=>v[k][j][m]))]))));const scores=acts.map((_,j)=>({j,regret:Math.max(...stats.map(z=>Math.max(...z.map(x=>x.win))-z[j].win)),pips:Math.max(...stats.map(z=>z[j].pips)),risk:Math.max(...stats.map(z=>z[j].risk)),severity:Math.max(...stats.map(z=>z[j].severity))}));const cmp=(x,y)=>x.regret-y.regret||x.pips-y.pips;const base=scores.slice().sort((x,y)=>cmp(x,y)||x.j-y.j)[0],anti=scores.slice().sort((x,y)=>cmp(x,y)||x.risk-y.risk||x.severity-y.severity||x.j-y.j)[0];rows.push({seed,worlds:vals.length,base,anti});break;}}return {start,N,policies,positions:rows.length,worlds,rollouts,changed:rows.filter(x=>x.base.j!==x.anti.j).length,riskImproved:rows.filter(x=>x.anti.risk<x.base.risk).length,meanRiskReduction:mean(rows.map(x=>x.base.risk-x.anti.risk)),meanSeverityReduction:mean(rows.map(x=>x.base.severity-x.anti.severity)),rows}}
 ```
 Next: test anti-minus as a trade-off rather than only a tie-break, with explicit score-context assumptions; native gates remain priority. No live PWA or Actions changes.
+
+
+## 2026-12-07 20:50 Asia/Baku — anti-minus trade-off diagnostic
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Isolated V8 module execution, not native gates. Exact pass-conditioned labeled worlds, latest eligible position per seed, focal hand 3–6, >=2 actions; same worlds and policies for all candidates. Minimize worst policy win regret first, then worst mean own pips + weight × worst mean opponent finish-minus magnitude, weights 0, 0.5, 1; action index tie-break. This is a proxy, not match utility: assumes opponent can absorb full minus, ignores score floor and identity; block not counted as finish win. Branch unlock, block allocation and loneZero provisional. Independent seeds 42100000..42100349. Recent strategy subtotal 15216 unchanged; legacy 180000 separate. No live PWA or Actions changes.
+
+```json
+{
+  "start": 42100000,
+  "N": 350,
+  "policies": [
+    "min-hand-pips-orbit-v1",
+    "fast-doubles-orbit-v1",
+    "closed-branch-control-orbit-v1"
+  ],
+  "positions": 131,
+  "worlds": 523,
+  "rollouts": 5499,
+  "comparisons": {
+    "half": {
+      "changed": 0,
+      "meanPipCost": 0,
+      "meanSeverityReduction": 0,
+      "examples": []
+    },
+    "full": {
+      "changed": 0,
+      "meanPipCost": 0,
+      "meanSeverityReduction": 0,
+      "examples": []
+    }
+  }
+}
+```
+
+Next: test score-floor-aware opponent minus by seat and actual score scenarios; native gates remain priority.
