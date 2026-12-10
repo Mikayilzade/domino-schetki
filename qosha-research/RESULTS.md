@@ -8561,3 +8561,8 @@ Reproduce previous fresh actual-world protocol: latest eligible snapshot with >=
 ## 2026-12-10 10:49 Asia/Baku — pass-time forward oracle
 
 See [run report](runs/20261210-1049-pass-time-forward-oracle.md): 500 forward-oracle deals plus 500 mask smoke deals; zero mismatches. Native gates remain unexecuted.
+
+
+## 2026-12-10 11:51 Asia/Baku — adversarial public trace audit
+
+See [executable checkpoint](simulator/pass-trace-structural-audit-20261210.js): 11 malformed synthetic histories rejected, two structurally valid histories accepted. A plausible tile substitution remains undetectable without legality replay. Zero new deals or strategy rollouts; 15,216 prior strategy simulations, legacy separate. Native gates pending. Next: integrate and test on actual simulator traces.
