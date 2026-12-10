@@ -1,0 +1,6 @@
+'use strict';
+// Forward subtraction oracle versus backward reconstruction, no stock after opening.
+const audit = function(p,e,init,start=48901000,deals=500){let positions=0,passes=0,tiles=0,opening=0,later=0,failures=[];for(let seed=start;seed<start+deals;seed++){const r=p.simulateSeed(seed),s=r.eligible.at(-1);if(!s)continue;positions++;const base=init.initializeThreePlayerRound({seed,isFirstRound:false,previousWinnerIndex:seed%3,chooseFollowupSide:c=>c[(seed>>>0)%c.length]});for(const pass of s.passHistory){const expected=new Set(base.hands[pass.player].map(e.tileKey));for(const ev of s.playedEvents)if(ev.player===pass.player&&ev.turn>=0&&ev.turn<pass.turn)for(const t of ev.tiles)expected.delete(e.tileKey(t));const got=p.passTimeHand(s.state.hands[pass.player],pass,s.playedEvents);passes++;tiles+=got.hand.length;later+=got.laterPlayed.length;opening+=+(pass.turn===0);if(JSON.stringify([...expected].sort())!==JSON.stringify(got.hand.map(e.tileKey).sort()))failures.push({seed,pass,expected:[...expected],got});}}return {start,deals,positions,passes,tiles,opening,later,failures};};
+const result=audit(require('./pass-history-conditioned-support'),require('./engine'),require('./initializer'));
+console.log(JSON.stringify(result,null,2));
+if(result.failures.length)process.exitCode=1;
