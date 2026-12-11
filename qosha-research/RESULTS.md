@@ -8581,3 +8581,25 @@ Engine qosha-research-0.5.3 / recovered qosa-1.0.0, 3x9; isolated V8, native gat
 ## 2026-12-11 09:49 Asia/Baku — side provenance replay
 
 See [run report](runs/20261211-0949-side-provenance.md): 200 deals, 278 snapshots plus 200 terminal traces; 721/721 branch mutations rejected. Native gates pending.
+
+## 2026-12-11 16:49 Asia/Baku — matched hidden-world decision holdout
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0, 3x9. Isolated V8 CommonJS execution of fetched modules; native gates remain pending. Source blobs: {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","hidden-world-enumeration":"9227b23653cf34e56d93f442a692f52c60b33039","pass-history-conditioned-support":"49bb085604e25977156a1a2afcfdba5cb6b5d36b","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c"}. Fresh seeds 46380000..46380199. Latest eligible snapshot per deal; skip fewer than two action orbits. Exact labeled hidden allocations; raw vs global pass-conditioned support; identical candidate continuation using min-hand-pips-orbit-v1 for all seats. Actual allocation used only for evaluation, not selection. Counts (actual arrays raw then conditioned; regret is sum of conditional finish-probability regret): {"deals":200,"positions":68,"worlds":349,"compatible":225,"rollouts":851,"changed":1,"actual":[{"wins":38,"pips":165,"minusRisk":1,"turns":186},{"wins":38,"pips":165,"minusRisk":1,"turns":186}],"regret":[0,0],"blocks":4}. Blocks not assigned winners; branch unlock, block allocation and loneZero provisional. Selected late positions, synthetic opponents, no independent human validation. No new tournament; prior strategy subtotal 15,216, legacy 180,000 separate. Next: repeat with fast-doubles continuation and compare recommendation stability on same worlds. No live PWA or Actions changes.
+
+Reproduction (load resolves simulator CommonJS modules):
+```js
+function experiment(load,start=46380000,count=200){
+const e=load('engine'),p=load('pass-history-conditioned-support'),a=load('hidden-world-enumeration'),d=load('turn-dispatcher'),r=load('round-driver'),s=load('strategy-runner');
+const m={deals:count,positions:0,worlds:0,compatible:0,rollouts:0,changed:0,actual:[{wins:0,pips:0,minusRisk:0,turns:0},{wins:0,pips:0,minusRisk:0,turns:0}],regret:[0,0],blocks:0};
+for(let seed=start;seed<start+count;seed++){
+const q=p.simulateSeed(seed);const snap=q.eligible.at(-1);if(!snap)continue;
+const st=snap.state,f=st.currentPlayer,seats=[(f+1)%3,(f+2)%3],known=new Set([...snap.playedTiles,...st.hands[f]].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t)),),worlds=a.enumerateAllocations({pool,hiddenHandSizes:seats.map(i=>st.hands[i].length),stockSize:0});
+const opts=d.turnOptions(st.branchState,st.openingState,st.hands[f],st.stock),groups=new Map();for(const x of opts.actions)groups.set(s.orbitKey(x,st),x);const actions=[...groups.entries()].sort((x,y)=>x[0].localeCompare(y[0])).map(x=>x[1]);if(actions.length<2)continue;
+const actual=a.allocationFingerprint({hiddenHands:seats.map(i=>st.hands[i]),stock:[]});
+const rows=[];for(const w of worlds){const h=r.cloneRoundState(st);seats.forEach((i,j)=>h.hands[i]=w.hiddenHands[j].map(t=>t.slice()));const ok=snap.passHistory.every(pass=>!p.passTimeHand(h.hands[pass.player],pass,snap.playedEvents).hand.some(t=>pass.forbiddenGlobal.includes(e.tileKey(t))));
+const vals=actions.map(x=>{const next=r.stepRound(h,()=>x),out=r.runRound(next,(o,z)=>s.chooseBy('min-hand-pips-orbit-v1',o,{state:z,seed,turns:z.turns,player:z.currentPlayer}));if(out.outcome.kind==='unresolved')throw Error('unresolved');m.rollouts++;return {wins:+(out.outcome.kind==='finish'&&out.outcome.playerIndex===f),pips:e.pipSum(out.hands[f]),minusRisk:+(out.outcome.kind==='finish'&&out.outcome.playerIndex!==f&&out.outcome.minus<0),turns:out.turns-st.turns,block:+(out.outcome.kind==='block')};});rows.push({ok,fp:a.allocationFingerprint(w),vals});}
+const truth=rows.find(x=>x.fp===actual);if(!truth?.ok)throw Error('actual excluded');const conditioned=rows.filter(x=>x.ok);m.positions++;m.worlds+=rows.length;m.compatible+=conditioned.length;
+function pick(rs){return actions.map((_,i)=>({i,w:rs.reduce((z,x)=>z+x.vals[i].wins,0),p:rs.reduce((z,x)=>z+x.vals[i].pips,0)})).sort((x,y)=>y.w-x.w||x.p-y.p||x.i-y.i)[0].i}
+const picks=[pick(rows),pick(conditioned)];m.changed+=+(picks[0]!==picks[1]);const best=Math.max(...actions.map((_,i)=>conditioned.reduce((z,x)=>z+x.vals[i].wins,0)/conditioned.length));picks.forEach((i,j)=>{for(const k of Object.keys(m.actual[j]))m.actual[j][k]+=truth.vals[i][k];m.regret[j]+=best-conditioned.reduce((z,x)=>z+x.vals[i].wins,0)/conditioned.length;});m.blocks+=truth.vals[picks[1]].block;
+}return m;}
+```
