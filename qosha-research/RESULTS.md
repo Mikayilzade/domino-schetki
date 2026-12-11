@@ -8603,3 +8603,8 @@ function pick(rs){return actions.map((_,i)=>({i,w:rs.reduce((z,x)=>z+x.vals[i].w
 const picks=[pick(rows),pick(conditioned)];m.changed+=+(picks[0]!==picks[1]);const best=Math.max(...actions.map((_,i)=>conditioned.reduce((z,x)=>z+x.vals[i].wins,0)/conditioned.length));picks.forEach((i,j)=>{for(const k of Object.keys(m.actual[j]))m.actual[j][k]+=truth.vals[i][k];m.regret[j]+=best-conditioned.reduce((z,x)=>z+x.vals[i].wins,0)/conditioned.length;});m.blocks+=truth.vals[picks[1]].block;
 }return m;}
 ```
+
+
+## 2026-12-11 17:55 Asia/Baku — fast-doubles matched continuation replay
+
+Engine qosha-research-0.5.3 / qosa-1.0.0; 3x9. Replayed the preceding experiment on identical seeds 46380000..46380199, replacing only continuation policy with fast-doubles-orbit-v1 for all seats. Isolated V8 CommonJS execution, not native gates. Results: `{"deals":200,"positions":68,"worlds":349,"compatible":225,"rollouts":851,"changed":1,"actual":[{"wins":38,"pips":150,"minusRisk":0,"turns":189},{"wins":38,"pips":150,"minusRisk":0,"turns":189}],"regret":[0,0],"blocks":4}`. Raw then conditioned arrays; regret is summed conditional finish-probability regret. Compare previous min-hand-pips replay: 68 positions, 349 worlds, 225 compatible, 851 rollouts, 1 changed recommendation, 38/38 actual finish wins. Same deals, not independent evidence. Blocks not assigned winners; global unlock, block allocation, loneZero provisional. No new tournament; subtotal 15,216, legacy 180,000 separate. Next: compare per-position policy disagreement and test mixed opponent policies on fresh seeds. No live PWA or Actions changes.
