@@ -165,7 +165,7 @@ function simulateSeed(seed, maxTurns = 100) {
   const playedKeys = new Set(['1-1']), passHistory = [], divergences = [];
   if (base.openingFollowup) {
     const tile = base.openingFollowup.tile.slice();
-    playedTiles.push(tile); playedKeys.add(key(tile)); playedEvents.push({ turn: -1, player: base.starter, tiles: [tile] });
+    playedTiles.push(tile); playedKeys.add(key(tile)); playedEvents.push({ turn: -1, player: base.starter, tiles: [tile], side: base.openingFollowup.side });
   } else if (base.openingPassed) recordPass(base, base.starter, 0, playedKeys, openedAtDouble, passHistory);
   const eligible = [];
   while (!state.outcome && state.turns < maxTurns) {
@@ -191,7 +191,7 @@ function simulateSeed(seed, maxTurns = 100) {
       tr = d.applyTurn(state.branchState, state.openingState, state.hands[player], state.stock, action);
       const tiles = tr.playedTiles.map(t => t.slice());
       for (const tile of tiles) { check(!playedKeys.has(key(tile)), 'tile played twice'); playedKeys.add(key(tile)); playedTiles.push(tile); }
-      playedEvents.push({ turn: state.turns, player, tiles });
+      playedEvents.push({ turn: state.turns, player, tiles, side: action.side ?? null });
     }
     state.branchState = tr.branchState; state.openingState = tr.openingState;
     state.hands[player] = tr.hand; state.stock = tr.stock;

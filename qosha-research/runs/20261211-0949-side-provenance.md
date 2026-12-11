@@ -1,0 +1,5 @@
+
+
+## 2026-12-11 09:49 Asia/Baku — independent side-provenance replay
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0, 3x9, isolated V8 adapter. Seeds 46300000..46300199; alternating min-hand-pips/fast-doubles with existing orbit tie-break. {"deals":200,"positions":278,"passes":721,"mutations":721,"rejected":721,"terminal":200}. Independent replay starts all four ends at 1, opens doubles without changing ends, advances only the recorded single side, checks every pass and final geometry. All original traces passed; all one-end mutations rejected. Repeated pass records across snapshots counted. This validates consistency under provisional global-ever-open, not physical rules or authenticity of recorded side; block allocation and loneZero unresolved. No new strategy tournament or hidden-world rollouts; subtotal 15,216, legacy 180,000 separate. Native gates pending. Next: mutate side provenance and test independent pass-mask integration; retain structural audit as prerequisite. No live PWA or Actions changes.
