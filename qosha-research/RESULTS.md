@@ -8719,3 +8719,981 @@ function record(k,o,turns){let z=stats[k];z.turns+=turns;if(o.kind==='block')z.b
 for(let seed=start;seed<start+n;seed++){let a=init(seed),g=rd.runRound(a,o=>o.actions[0]);if(g.outcome.kind==='unresolved')throw Error('global limit');let s={b:Object.fromEntries(sides.map(k=>[k,{end:1,open:true}])),o:new Set([1]),h:a.hands.map(h=>h.slice()),p:a.currentPlayer},passes=0,turns=0,o;while(!o&&turns<200){let q=actions(s,s.h[s.p]),z=q[0];turns++;if(z){let before=s.h[s.p].length;apply(s,z);if(before-s.h[s.p].length!==z.length)throw Error('inventory');passes=0;if(!s.h[s.p].length)o={kind:'finish',playerIndex:s.p,minus:-10*z.filter(x=>dbl(x.tile)).length};}else if(++passes===3)o={kind:'block',playerIndex:null,minus:0};s.p=(s.p+1)%3;}if(!o)throw Error('local limit');record('global',g.outcome,g.turns);record('local',o,turns);if(o.playerIndex!==g.outcome.playerIndex)stats.differentWinner++;if(o.kind!==g.outcome.kind||o.minus!==g.outcome.minus||o.playerIndex!==g.outcome.playerIndex)stats.differentOutcome++;}
 return stats;};
 ```
+
+
+## 2026-12-12 13:47 Asia/Baku — existing four-model fixture replay and holdout
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, 3x9. Existing branch-current-full-round.js test passed in isolated V8 CommonJS adapter (including -40, mixed -20, score floor and deterministic pilot replay). 100 source deals, seeds 46508000..46508099, 2400 diagnostic rounds (four models, two mixes, three rotations). No unresolved rounds. Global block 27/600; current-only all matching sides 553/600; persistent side-local first 590/600, last 591/600. Unlike the recent stress model, these alternatives lock future arrivals on previously unopened sides; do not pool. Existing policies retain side priority and random action-index confounds. Not physical-rule evidence or strategy promotion; native gates unexecuted, block scoring and loneZero unresolved. Strategy subtotal 15,216, legacy 180,000 separate. Next: align canonical action/orbit selection and isolate future-arrival lock assumption. No live PWA or Actions changes.
+
+Reproduction: `node qosha-research/simulator/branch-current-full-round.js 46508000 100` (native command not executed here). Source hashes and actual adapter output:
+```json
+{
+  "test": {
+    "passed": true,
+    "pilotDeals": 5,
+    "pilotModelRounds": 120,
+    "fixtures": [
+      "all currently matching ends",
+      "future side stays locked",
+      "side unlock persistence",
+      "four-double -40",
+      "mixed finish -20",
+      "score floor",
+      "conservation",
+      "replay"
+    ]
+  },
+  "sha": {
+    "branch-current-full-round": "729ccfb3a55328a960e5a3a9a10ea3bcbb45e412",
+    "engine": "82e5bd544a57683d5b4f7812beb2d4abf80da894",
+    "round-driver": "fbaad78865adbddde1ea6651e6a501dc0bde3203",
+    "turn-kernel": "94657896e1f8e471ceb2e9a65d1842b6102dff18",
+    "turn-dispatcher": "55b0bcf3f1653c64b4e06bc95d7e917a480562a0",
+    "initializer": "2fad29e516454580ec9a06115354e9866f3096e6",
+    "strategy-runner": "511e02ea7b3d33c34c04457a21e3c1b82706b07c",
+    "branch-side-full-round": "19d9a20c64db756353e1afeb62e3ca67ba6b34f8"
+  },
+  "result": {
+    "schema": "qosha-branch-current-full-round/v2",
+    "timestampAsiaBaku": "2026-12-12T13:48:22+04:00",
+    "engine": "qosa-research-0.5.3+branch-current-counterfactual",
+    "rules": "recovered qosa-1.0.0; all branch opening models PROVISIONAL",
+    "startSeed": 46508000,
+    "endSeed": 46508099,
+    "deals": 100,
+    "seatRotations": 3,
+    "mixes": [
+      [
+        "random-legal",
+        "min-hand-pips",
+        "closed-branch-control"
+      ],
+      [
+        "fast-doubles",
+        "moderate-double-hold",
+        "closed-branch-control"
+      ]
+    ],
+    "models": {
+      "global": {
+        "rounds": 600,
+        "finishes": 573,
+        "blocks": 27,
+        "blockTies": 1,
+        "unresolved": 0,
+        "turns": 15226,
+        "minus": {
+          "0": 499,
+          "-10": 72,
+          "-20": 2,
+          "-30": 0,
+          "-40": 0
+        },
+        "byPolicy": {
+          "random-legal": {
+            "appearances": 300,
+            "firstFinish": 101,
+            "startDoubles": 600,
+            "endDoubles": 1,
+            "firstFinishRate": 0.33666666666666667,
+            "meanRemainingPips": 7.03,
+            "medianRemainingPips": 5,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.0033333333333333335
+          },
+          "min-hand-pips": {
+            "appearances": 300,
+            "firstFinish": 70,
+            "startDoubles": 600,
+            "endDoubles": 3,
+            "firstFinishRate": 0.23333333333333334,
+            "meanRemainingPips": 5.723333333333334,
+            "medianRemainingPips": 5,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.01
+          },
+          "closed-branch-control": {
+            "appearances": 600,
+            "firstFinish": 236,
+            "startDoubles": 1200,
+            "endDoubles": 13,
+            "firstFinishRate": 0.3933333333333333,
+            "meanRemainingPips": 3.8,
+            "medianRemainingPips": 3,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.021666666666666667
+          },
+          "fast-doubles": {
+            "appearances": 300,
+            "firstFinish": 55,
+            "startDoubles": 600,
+            "endDoubles": 3,
+            "firstFinishRate": 0.18333333333333332,
+            "meanRemainingPips": 6.23,
+            "medianRemainingPips": 5,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.01
+          },
+          "moderate-double-hold": {
+            "appearances": 300,
+            "firstFinish": 111,
+            "startDoubles": 600,
+            "endDoubles": 2,
+            "firstFinishRate": 0.37,
+            "meanRemainingPips": 4,
+            "medianRemainingPips": 2,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.006666666666666667
+          }
+        },
+        "counters": {
+          "multiSideOpenings": 0,
+          "openedSides": 0,
+          "futureLockedTransitions": 0,
+          "passesWithGlobalOption": 0
+        },
+        "meanTurns": 25.376666666666665,
+        "blockRate": 0.045
+      },
+      "currentAll": {
+        "rounds": 600,
+        "finishes": 47,
+        "blocks": 553,
+        "blockTies": 33,
+        "unresolved": 0,
+        "turns": 14023,
+        "minus": {
+          "0": 41,
+          "-10": 6,
+          "-20": 0,
+          "-30": 0,
+          "-40": 0
+        },
+        "byPolicy": {
+          "random-legal": {
+            "appearances": 300,
+            "firstFinish": 5,
+            "startDoubles": 600,
+            "endDoubles": 22,
+            "firstFinishRate": 0.016666666666666666,
+            "meanRemainingPips": 18.286666666666665,
+            "medianRemainingPips": 18,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.07333333333333333
+          },
+          "min-hand-pips": {
+            "appearances": 300,
+            "firstFinish": 8,
+            "startDoubles": 600,
+            "endDoubles": 20,
+            "firstFinishRate": 0.02666666666666667,
+            "meanRemainingPips": 15.306666666666667,
+            "medianRemainingPips": 15,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.06666666666666667
+          },
+          "closed-branch-control": {
+            "appearances": 600,
+            "firstFinish": 24,
+            "startDoubles": 1200,
+            "endDoubles": 61,
+            "firstFinishRate": 0.04,
+            "meanRemainingPips": 14.083333333333334,
+            "medianRemainingPips": 14,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.10166666666666667
+          },
+          "fast-doubles": {
+            "appearances": 300,
+            "firstFinish": 5,
+            "startDoubles": 600,
+            "endDoubles": 39,
+            "firstFinishRate": 0.016666666666666666,
+            "meanRemainingPips": 17.22,
+            "medianRemainingPips": 17,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.13
+          },
+          "moderate-double-hold": {
+            "appearances": 300,
+            "firstFinish": 5,
+            "startDoubles": 600,
+            "endDoubles": 35,
+            "firstFinishRate": 0.016666666666666666,
+            "meanRemainingPips": 15.65,
+            "medianRemainingPips": 15,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.11666666666666667
+          }
+        },
+        "counters": {
+          "multiSideOpenings": 900,
+          "openedSides": 4480,
+          "futureLockedTransitions": 2313,
+          "passesWithGlobalOption": 2651
+        },
+        "meanTurns": 23.371666666666666,
+        "blockRate": 0.9216666666666666
+      },
+      "localFirst": {
+        "rounds": 600,
+        "finishes": 10,
+        "blocks": 590,
+        "blockTies": 39,
+        "unresolved": 0,
+        "turns": 12387,
+        "minus": {
+          "0": 7,
+          "-10": 3,
+          "-20": 0,
+          "-30": 0,
+          "-40": 0
+        },
+        "byPolicy": {
+          "random-legal": {
+            "appearances": 300,
+            "firstFinish": 0,
+            "startDoubles": 600,
+            "endDoubles": 55,
+            "firstFinishRate": 0,
+            "meanRemainingPips": 22.656666666666666,
+            "medianRemainingPips": 23,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.18333333333333332
+          },
+          "min-hand-pips": {
+            "appearances": 300,
+            "firstFinish": 1,
+            "startDoubles": 600,
+            "endDoubles": 61,
+            "firstFinishRate": 0.0033333333333333335,
+            "meanRemainingPips": 22.723333333333333,
+            "medianRemainingPips": 21.5,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.20333333333333334
+          },
+          "closed-branch-control": {
+            "appearances": 600,
+            "firstFinish": 7,
+            "startDoubles": 1200,
+            "endDoubles": 121,
+            "firstFinishRate": 0.011666666666666667,
+            "meanRemainingPips": 19.453333333333333,
+            "medianRemainingPips": 19,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.20166666666666666
+          },
+          "fast-doubles": {
+            "appearances": 300,
+            "firstFinish": 1,
+            "startDoubles": 600,
+            "endDoubles": 74,
+            "firstFinishRate": 0.0033333333333333335,
+            "meanRemainingPips": 21.786666666666665,
+            "medianRemainingPips": 22,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.24666666666666667
+          },
+          "moderate-double-hold": {
+            "appearances": 300,
+            "firstFinish": 1,
+            "startDoubles": 600,
+            "endDoubles": 82,
+            "firstFinishRate": 0.0033333333333333335,
+            "meanRemainingPips": 22.45,
+            "medianRemainingPips": 22,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.2733333333333333
+          }
+        },
+        "counters": {
+          "multiSideOpenings": 0,
+          "openedSides": 0,
+          "futureLockedTransitions": 0,
+          "passesWithGlobalOption": 0
+        },
+        "meanTurns": 20.645,
+        "blockRate": 0.9833333333333333
+      },
+      "localLast": {
+        "rounds": 600,
+        "finishes": 9,
+        "blocks": 591,
+        "blockTies": 37,
+        "unresolved": 0,
+        "turns": 12356,
+        "minus": {
+          "0": 7,
+          "-10": 2,
+          "-20": 0,
+          "-30": 0,
+          "-40": 0
+        },
+        "byPolicy": {
+          "random-legal": {
+            "appearances": 300,
+            "firstFinish": 0,
+            "startDoubles": 600,
+            "endDoubles": 57,
+            "firstFinishRate": 0,
+            "meanRemainingPips": 22.773333333333333,
+            "medianRemainingPips": 23,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.19
+          },
+          "min-hand-pips": {
+            "appearances": 300,
+            "firstFinish": 0,
+            "startDoubles": 600,
+            "endDoubles": 65,
+            "firstFinishRate": 0,
+            "meanRemainingPips": 22.916666666666668,
+            "medianRemainingPips": 22,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.21666666666666667
+          },
+          "closed-branch-control": {
+            "appearances": 600,
+            "firstFinish": 5,
+            "startDoubles": 1200,
+            "endDoubles": 120,
+            "firstFinishRate": 0.008333333333333333,
+            "meanRemainingPips": 19.688333333333333,
+            "medianRemainingPips": 19,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.2
+          },
+          "fast-doubles": {
+            "appearances": 300,
+            "firstFinish": 2,
+            "startDoubles": 600,
+            "endDoubles": 68,
+            "firstFinishRate": 0.006666666666666667,
+            "meanRemainingPips": 21.656666666666666,
+            "medianRemainingPips": 22,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.22666666666666666
+          },
+          "moderate-double-hold": {
+            "appearances": 300,
+            "firstFinish": 2,
+            "startDoubles": 600,
+            "endDoubles": 83,
+            "firstFinishRate": 0.006666666666666667,
+            "meanRemainingPips": 22.30666666666667,
+            "medianRemainingPips": 22,
+            "meanStartingDoubles": 2,
+            "meanEndingDoubles": 0.27666666666666667
+          }
+        },
+        "counters": {
+          "multiSideOpenings": 0,
+          "openedSides": 0,
+          "futureLockedTransitions": 0,
+          "passesWithGlobalOption": 0
+        },
+        "meanTurns": 20.593333333333334,
+        "blockRate": 0.985
+      }
+    },
+    "paired": {
+      "globalVsCurrent": {
+        "rounds": 600,
+        "kindChanged": 530,
+        "globalFinishAlternativeBlock": 528,
+        "globalBlockAlternativeFinish": 2,
+        "bothFinishedDifferentWinner": 10,
+        "meanTurnDelta": -2.005,
+        "meanPipDelta": 10.674444444444438
+      },
+      "globalVsFirst": {
+        "rounds": 600,
+        "kindChanged": 563,
+        "globalFinishAlternativeBlock": 563,
+        "globalBlockAlternativeFinish": 0,
+        "bothFinishedDifferentWinner": 4,
+        "meanTurnDelta": -4.7316666666666665,
+        "meanPipDelta": 16.323333333333345
+      },
+      "globalVsLast": {
+        "rounds": 600,
+        "kindChanged": 564,
+        "globalFinishAlternativeBlock": 564,
+        "globalBlockAlternativeFinish": 0,
+        "bothFinishedDifferentWinner": 4,
+        "meanTurnDelta": -4.783333333333333,
+        "meanPipDelta": 16.40777777777778
+      },
+      "currentVsFirst": {
+        "rounds": 600,
+        "kindChanged": 51,
+        "globalFinishAlternativeBlock": 44,
+        "globalBlockAlternativeFinish": 7,
+        "bothFinishedDifferentWinner": 0,
+        "meanTurnDelta": -2.7266666666666666,
+        "meanPipDelta": 5.648888888888887
+      }
+    },
+    "byMix": {
+      "mix1": {
+        "models": {
+          "global": {
+            "rounds": 300,
+            "finishes": 288,
+            "blocks": 12,
+            "blockTies": 0,
+            "unresolved": 0,
+            "turns": 7601,
+            "minus": {
+              "0": 253,
+              "-10": 33,
+              "-20": 2,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "random-legal": {
+                "appearances": 300,
+                "firstFinish": 101,
+                "startDoubles": 600,
+                "endDoubles": 1,
+                "firstFinishRate": 0.33666666666666667,
+                "meanRemainingPips": 7.03,
+                "medianRemainingPips": 5,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.0033333333333333335
+              },
+              "min-hand-pips": {
+                "appearances": 300,
+                "firstFinish": 70,
+                "startDoubles": 600,
+                "endDoubles": 3,
+                "firstFinishRate": 0.23333333333333334,
+                "meanRemainingPips": 5.723333333333334,
+                "medianRemainingPips": 5,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.01
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 117,
+                "startDoubles": 600,
+                "endDoubles": 8,
+                "firstFinishRate": 0.39,
+                "meanRemainingPips": 3.5633333333333335,
+                "medianRemainingPips": 3,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.02666666666666667
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 0,
+              "openedSides": 0,
+              "futureLockedTransitions": 0,
+              "passesWithGlobalOption": 0
+            },
+            "meanTurns": 25.336666666666666,
+            "blockRate": 0.04
+          },
+          "currentAll": {
+            "rounds": 300,
+            "finishes": 25,
+            "blocks": 275,
+            "blockTies": 16,
+            "unresolved": 0,
+            "turns": 7091,
+            "minus": {
+              "0": 22,
+              "-10": 3,
+              "-20": 0,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "random-legal": {
+                "appearances": 300,
+                "firstFinish": 5,
+                "startDoubles": 600,
+                "endDoubles": 22,
+                "firstFinishRate": 0.016666666666666666,
+                "meanRemainingPips": 18.286666666666665,
+                "medianRemainingPips": 18,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.07333333333333333
+              },
+              "min-hand-pips": {
+                "appearances": 300,
+                "firstFinish": 8,
+                "startDoubles": 600,
+                "endDoubles": 20,
+                "firstFinishRate": 0.02666666666666667,
+                "meanRemainingPips": 15.306666666666667,
+                "medianRemainingPips": 15,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.06666666666666667
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 12,
+                "startDoubles": 600,
+                "endDoubles": 21,
+                "firstFinishRate": 0.04,
+                "meanRemainingPips": 13.513333333333334,
+                "medianRemainingPips": 13,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.07
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 477,
+              "openedSides": 2299,
+              "futureLockedTransitions": 1154,
+              "passesWithGlobalOption": 1324
+            },
+            "meanTurns": 23.636666666666667,
+            "blockRate": 0.9166666666666666
+          },
+          "localFirst": {
+            "rounds": 300,
+            "finishes": 4,
+            "blocks": 296,
+            "blockTies": 19,
+            "unresolved": 0,
+            "turns": 6263,
+            "minus": {
+              "0": 2,
+              "-10": 2,
+              "-20": 0,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "random-legal": {
+                "appearances": 300,
+                "firstFinish": 0,
+                "startDoubles": 600,
+                "endDoubles": 55,
+                "firstFinishRate": 0,
+                "meanRemainingPips": 22.656666666666666,
+                "medianRemainingPips": 23,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.18333333333333332
+              },
+              "min-hand-pips": {
+                "appearances": 300,
+                "firstFinish": 1,
+                "startDoubles": 600,
+                "endDoubles": 61,
+                "firstFinishRate": 0.0033333333333333335,
+                "meanRemainingPips": 22.723333333333333,
+                "medianRemainingPips": 21.5,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.20333333333333334
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 3,
+                "startDoubles": 600,
+                "endDoubles": 44,
+                "firstFinishRate": 0.01,
+                "meanRemainingPips": 19.22,
+                "medianRemainingPips": 19,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.14666666666666667
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 0,
+              "openedSides": 0,
+              "futureLockedTransitions": 0,
+              "passesWithGlobalOption": 0
+            },
+            "meanTurns": 20.876666666666665,
+            "blockRate": 0.9866666666666667
+          },
+          "localLast": {
+            "rounds": 300,
+            "finishes": 3,
+            "blocks": 297,
+            "blockTies": 19,
+            "unresolved": 0,
+            "turns": 6218,
+            "minus": {
+              "0": 2,
+              "-10": 1,
+              "-20": 0,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "random-legal": {
+                "appearances": 300,
+                "firstFinish": 0,
+                "startDoubles": 600,
+                "endDoubles": 57,
+                "firstFinishRate": 0,
+                "meanRemainingPips": 22.773333333333333,
+                "medianRemainingPips": 23,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.19
+              },
+              "min-hand-pips": {
+                "appearances": 300,
+                "firstFinish": 0,
+                "startDoubles": 600,
+                "endDoubles": 65,
+                "firstFinishRate": 0,
+                "meanRemainingPips": 22.916666666666668,
+                "medianRemainingPips": 22,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.21666666666666667
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 3,
+                "startDoubles": 600,
+                "endDoubles": 47,
+                "firstFinishRate": 0.01,
+                "meanRemainingPips": 19.563333333333333,
+                "medianRemainingPips": 19,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.15666666666666668
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 0,
+              "openedSides": 0,
+              "futureLockedTransitions": 0,
+              "passesWithGlobalOption": 0
+            },
+            "meanTurns": 20.726666666666667,
+            "blockRate": 0.99
+          }
+        },
+        "paired": {
+          "globalVsCurrent": {
+            "rounds": 300,
+            "kindChanged": 265,
+            "globalFinishAlternativeBlock": 264,
+            "globalBlockAlternativeFinish": 1,
+            "bothFinishedDifferentWinner": 6,
+            "meanTurnDelta": -1.7,
+            "meanPipDelta": 10.263333333333337
+          },
+          "globalVsFirst": {
+            "rounds": 300,
+            "kindChanged": 284,
+            "globalFinishAlternativeBlock": 284,
+            "globalBlockAlternativeFinish": 0,
+            "bothFinishedDifferentWinner": 1,
+            "meanTurnDelta": -4.46,
+            "meanPipDelta": 16.094444444444424
+          },
+          "globalVsLast": {
+            "rounds": 300,
+            "kindChanged": 285,
+            "globalFinishAlternativeBlock": 285,
+            "globalBlockAlternativeFinish": 0,
+            "bothFinishedDifferentWinner": 2,
+            "meanTurnDelta": -4.61,
+            "meanPipDelta": 16.312222222222214
+          },
+          "currentVsFirst": {
+            "rounds": 300,
+            "kindChanged": 25,
+            "globalFinishAlternativeBlock": 23,
+            "globalBlockAlternativeFinish": 2,
+            "bothFinishedDifferentWinner": 0,
+            "meanTurnDelta": -2.76,
+            "meanPipDelta": 5.831111111111111
+          }
+        }
+      },
+      "mix2": {
+        "models": {
+          "global": {
+            "rounds": 300,
+            "finishes": 285,
+            "blocks": 15,
+            "blockTies": 1,
+            "unresolved": 0,
+            "turns": 7625,
+            "minus": {
+              "0": 246,
+              "-10": 39,
+              "-20": 0,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "fast-doubles": {
+                "appearances": 300,
+                "firstFinish": 55,
+                "startDoubles": 600,
+                "endDoubles": 3,
+                "firstFinishRate": 0.18333333333333332,
+                "meanRemainingPips": 6.23,
+                "medianRemainingPips": 5,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.01
+              },
+              "moderate-double-hold": {
+                "appearances": 300,
+                "firstFinish": 111,
+                "startDoubles": 600,
+                "endDoubles": 2,
+                "firstFinishRate": 0.37,
+                "meanRemainingPips": 4,
+                "medianRemainingPips": 2,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.006666666666666667
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 119,
+                "startDoubles": 600,
+                "endDoubles": 5,
+                "firstFinishRate": 0.39666666666666667,
+                "meanRemainingPips": 4.036666666666667,
+                "medianRemainingPips": 2.5,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.016666666666666666
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 0,
+              "openedSides": 0,
+              "futureLockedTransitions": 0,
+              "passesWithGlobalOption": 0
+            },
+            "meanTurns": 25.416666666666668,
+            "blockRate": 0.05
+          },
+          "currentAll": {
+            "rounds": 300,
+            "finishes": 22,
+            "blocks": 278,
+            "blockTies": 17,
+            "unresolved": 0,
+            "turns": 6932,
+            "minus": {
+              "0": 19,
+              "-10": 3,
+              "-20": 0,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "fast-doubles": {
+                "appearances": 300,
+                "firstFinish": 5,
+                "startDoubles": 600,
+                "endDoubles": 39,
+                "firstFinishRate": 0.016666666666666666,
+                "meanRemainingPips": 17.22,
+                "medianRemainingPips": 17,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.13
+              },
+              "moderate-double-hold": {
+                "appearances": 300,
+                "firstFinish": 5,
+                "startDoubles": 600,
+                "endDoubles": 35,
+                "firstFinishRate": 0.016666666666666666,
+                "meanRemainingPips": 15.65,
+                "medianRemainingPips": 15,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.11666666666666667
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 12,
+                "startDoubles": 600,
+                "endDoubles": 40,
+                "firstFinishRate": 0.04,
+                "meanRemainingPips": 14.653333333333334,
+                "medianRemainingPips": 15,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.13333333333333333
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 423,
+              "openedSides": 2181,
+              "futureLockedTransitions": 1159,
+              "passesWithGlobalOption": 1327
+            },
+            "meanTurns": 23.106666666666666,
+            "blockRate": 0.9266666666666666
+          },
+          "localFirst": {
+            "rounds": 300,
+            "finishes": 6,
+            "blocks": 294,
+            "blockTies": 20,
+            "unresolved": 0,
+            "turns": 6124,
+            "minus": {
+              "0": 5,
+              "-10": 1,
+              "-20": 0,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "fast-doubles": {
+                "appearances": 300,
+                "firstFinish": 1,
+                "startDoubles": 600,
+                "endDoubles": 74,
+                "firstFinishRate": 0.0033333333333333335,
+                "meanRemainingPips": 21.786666666666665,
+                "medianRemainingPips": 22,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.24666666666666667
+              },
+              "moderate-double-hold": {
+                "appearances": 300,
+                "firstFinish": 1,
+                "startDoubles": 600,
+                "endDoubles": 82,
+                "firstFinishRate": 0.0033333333333333335,
+                "meanRemainingPips": 22.45,
+                "medianRemainingPips": 22,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.2733333333333333
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 4,
+                "startDoubles": 600,
+                "endDoubles": 77,
+                "firstFinishRate": 0.013333333333333334,
+                "meanRemainingPips": 19.686666666666667,
+                "medianRemainingPips": 20,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.25666666666666665
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 0,
+              "openedSides": 0,
+              "futureLockedTransitions": 0,
+              "passesWithGlobalOption": 0
+            },
+            "meanTurns": 20.413333333333334,
+            "blockRate": 0.98
+          },
+          "localLast": {
+            "rounds": 300,
+            "finishes": 6,
+            "blocks": 294,
+            "blockTies": 18,
+            "unresolved": 0,
+            "turns": 6138,
+            "minus": {
+              "0": 5,
+              "-10": 1,
+              "-20": 0,
+              "-30": 0,
+              "-40": 0
+            },
+            "byPolicy": {
+              "fast-doubles": {
+                "appearances": 300,
+                "firstFinish": 2,
+                "startDoubles": 600,
+                "endDoubles": 68,
+                "firstFinishRate": 0.006666666666666667,
+                "meanRemainingPips": 21.656666666666666,
+                "medianRemainingPips": 22,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.22666666666666666
+              },
+              "moderate-double-hold": {
+                "appearances": 300,
+                "firstFinish": 2,
+                "startDoubles": 600,
+                "endDoubles": 83,
+                "firstFinishRate": 0.006666666666666667,
+                "meanRemainingPips": 22.30666666666667,
+                "medianRemainingPips": 22,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.27666666666666667
+              },
+              "closed-branch-control": {
+                "appearances": 300,
+                "firstFinish": 2,
+                "startDoubles": 600,
+                "endDoubles": 73,
+                "firstFinishRate": 0.006666666666666667,
+                "meanRemainingPips": 19.813333333333333,
+                "medianRemainingPips": 19.5,
+                "meanStartingDoubles": 2,
+                "meanEndingDoubles": 0.24333333333333335
+              }
+            },
+            "counters": {
+              "multiSideOpenings": 0,
+              "openedSides": 0,
+              "futureLockedTransitions": 0,
+              "passesWithGlobalOption": 0
+            },
+            "meanTurns": 20.46,
+            "blockRate": 0.98
+          }
+        },
+        "paired": {
+          "globalVsCurrent": {
+            "rounds": 300,
+            "kindChanged": 265,
+            "globalFinishAlternativeBlock": 264,
+            "globalBlockAlternativeFinish": 1,
+            "bothFinishedDifferentWinner": 4,
+            "meanTurnDelta": -2.31,
+            "meanPipDelta": 11.08555555555556
+          },
+          "globalVsFirst": {
+            "rounds": 300,
+            "kindChanged": 279,
+            "globalFinishAlternativeBlock": 279,
+            "globalBlockAlternativeFinish": 0,
+            "bothFinishedDifferentWinner": 3,
+            "meanTurnDelta": -5.003333333333333,
+            "meanPipDelta": 16.55222222222223
+          },
+          "globalVsLast": {
+            "rounds": 300,
+            "kindChanged": 279,
+            "globalFinishAlternativeBlock": 279,
+            "globalBlockAlternativeFinish": 0,
+            "bothFinishedDifferentWinner": 2,
+            "meanTurnDelta": -4.956666666666667,
+            "meanPipDelta": 16.50333333333334
+          },
+          "currentVsFirst": {
+            "rounds": 300,
+            "kindChanged": 26,
+            "globalFinishAlternativeBlock": 21,
+            "globalBlockAlternativeFinish": 5,
+            "bothFinishedDifferentWinner": 0,
+            "meanTurnDelta": -2.6933333333333334,
+            "meanPipDelta": 5.466666666666668
+          }
+        }
+      }
+    },
+    "assumptions": [
+      "Global model unlocks a played double number on all sides, including sides reaching that number later.",
+      "Current-all model unlocks the number on EVERY side whose end matches the double AT PLAY TIME, never on other sides arriving at that number later.",
+      "Current-all per-side number unlock persists if that side later leaves and returns to the same number; no second copy of the double exists.",
+      "One-side-only first/last models select one currently matching side by up,left,right,down order.",
+      "Initial 1-1 opens all four sides in every model; non-double placement changes only its side end.",
+      "Same initial hands, opening followup, deterministic policies, seeds and seat rotations; later paths can diverge.",
+      "Block winner/ties are counted but NOT resolved as first place; 101 match scoring and authentic opening rule are not verified.",
+      "Random-legal action indices can differ across models; this is not a pure causal intervention on subsequent moves."
+    ]
+  }
+}
+```
