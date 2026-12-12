@@ -1,0 +1,7 @@
+# 2026-12-13 01:50 Asia/Baku — rare mixed finish search
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0, global opening provisional. [Executable search and witness](../simulator/rare-mixed-finish-search-20261213.js). V8 adapter loaded five current GitHub modules directly; native validation gates not run.
+
+10,000 later-round 3x9 fixture deals, seeds 61214000–61223999 inclusive, previous winner seed mod 3, default opening followup, ordinary-first biased exploration (uniform within ordinary/mixed actions, otherwise uniform legal double actions; xorshift seeded with mixSeed32(seed XOR 54321)). 238,776 visited positions, 9,682 finishes, 318 blocks. 24 candidate -30 mixed actions verified to empty the acting hand with correct minus; no -40 mixed actions observed. The 24 are action permutations, not independent events; first witness seed 61216868, turn 17, hand 3-3,0-0,3-5,2-2, ends 2,5,3,0, opened 1,4,6,5. Play 3-5 on left, then three doubles. Full trace retained in code. No frequency inference from biased search. No strategy comparisons or match first-place estimates; block allocation and loneZero unresolved. Historical strategy samples not pooled; no new matched strategy deals.
+
+Next: replay witness and all branch permutations, then target -40 constructively (four distinct locked ends after the ordinary placement), retaining complete trace. Native gates remain pending. No PWA changes.
