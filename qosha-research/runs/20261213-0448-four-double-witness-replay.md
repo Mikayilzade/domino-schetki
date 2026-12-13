@@ -1,0 +1,18 @@
+# 2026-12-13 04:48 Asia/Baku — four-double witness replay and branch symmetry
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Replayed one previously discovered deal (not a new independent deal), seed 61266823, previousWinnerIndex=seed%3, same targeted hold policy and xorshift random legal opponents. Actual connector-fetched CommonJS modules executed in isolated V8; source blob IDs {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203"}. Native gates not run. Global unlock provisional; block allocation and loneZero unresolved. Branch permutations are synthetic symmetry checks of the reachable witness, not 24 independently reached histories. Alternative branch model not tested this pass.
+
+Result: {"seed":61266823,"turn":14,"player":2,"target":2,"hand":[[1,6],[0,0],[3,3],[6,6],[5,5]],"branches":{"center":[1,1],"branches":{"up":{"active":true,"end":1},"left":{"active":true,"end":5},"right":{"active":true,"end":3},"down":{"active":true,"end":0}}},"permutations":24,"checks":576,"counts":[24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24]}. All 576 terminal transitions passed; no new strategy sample or frequency estimate. Prior recent strategy subtotal 15,216, historical 180,000 separate. No new win/pips/length/block/double value/regret estimates. Next: replay same trace under alternative unlock model and identify earliest divergence; then native gates. No live PWA or Actions changes.
+
+Reproduce from simulator directory:
+```js
+function replay(e,d,rd,init){
+const seed=61266823;let s=init.initializeThreePlayerRound({seed,previousWinnerIndex:seed%3}),target=s.hands.findIndex(h=>h.filter(t=>t[0]===t[1]).length>=4),z=e.mixSeed32(seed^71921)||1;
+while(s.turns<14&&!s.outcome){let p=s.currentPlayer,opts=d.turnOptions(s.branchState,s.openingState,s.hands[p],s.stock);z^=z<<13;z^=z>>>17;z^=z<<5;let u=(z>>>0)/4294967296,choice=null;if(opts.actions.length){let pool=opts.actions;if(p===target){let ordinary=pool.filter(a=>a.type==='single'||a.type==='mixed-finish');if(ordinary.length)pool=ordinary;else{let min=Math.min(...pool.map(a=>a.numbers?.length||0));pool=pool.filter(a=>(a.numbers?.length||0)===min)}}choice=pool[Math.floor(u*pool.length)]}s=rd.stepRound(s,()=>choice)}
+if(s.turns!==14||s.currentPlayer!==2||s.outcome)throw Error('witness drift');
+let perms=a=>a.length===0?[[]]:a.flatMap((v,i)=>perms(a.filter((_,j)=>i!==j)).map(p=>[v,...p]));
+let checks=0,counts=[],sides=e.SIDES;
+for(const perm of perms(sides)){let q=rd.cloneRoundState(s);for(let i=0;i<4;i++)q.branchState.branches[sides[i]]={...s.branchState.branches[perm[i]]};let actions=d.turnOptions(q.branchState,q.openingState,q.hands[q.currentPlayer],q.stock).actions.filter(a=>a.type==='mixed-finish'&&a.numbers.length===4);if(actions.length!==24)throw Error('action count');let signatures=new Set(actions.map(a=>a.numbers.join(',')));if(signatures.size!==24)throw Error('duplicate');for(const a of actions){let n=rd.stepRound(q,()=>a);if(n.outcome?.minus!==-40||n.outcome.playerIndex!==2||n.hands[2].length!==0)throw Error('finish drift');checks++}counts.push(actions.length)}
+return {seed,turn:s.turns,player:s.currentPlayer,target,hand:s.hands[2],branches:s.branchState,permutations:counts.length,checks,counts};}
+console.log(JSON.stringify(replay(require('./engine'),require('./turn-dispatcher'),require('./round-driver'),require('./initializer'))));
+```
