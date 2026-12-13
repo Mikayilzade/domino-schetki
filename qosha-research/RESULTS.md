@@ -9697,3 +9697,146 @@ Reproduction: `node qosha-research/simulator/branch-current-full-round.js 465080
   }
 }
 ```
+
+
+## 2026-12-13 08:49 Asia/Baku — first branch divergence decision audit
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0, 3×9. Seeds 1626000–1626199; 200 deals, 600 matched prefixes (three rotations), deterministic min-hand-pips, fast-doubles, closed-branch-control. Global-ever-open versus current-all side-specific persistent unlock. Stop at first differing legal action set; no completed strategy cohort or hidden-world rollouts. Isolated V8 CommonJS execution, exact deterministic repeat; native gates not executed. Action identity retains side and ordered double sequence; tile-group identity ignores side and sequence order. No block allocation, loneZero or match scoring assumption used. Results are conditional on these provisional branch models, not physical-rule validation. Next: force the common legal alternatives at first divergence and compare continuation outcomes separately by model, retaining deal clusters. Source blobs: {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c","branch-current-full-round":"729ccfb3a55328a960e5a3a9a10ea3bcbb45e412","branch-side-full-round":"19d9a20c64db756353e1afeb62e3ca67ba6b34f8","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18"}.
+
+```json
+{
+  "deals": 200,
+  "rounds": 600,
+  "firstDifference": 594,
+  "noDifference": 6,
+  "choiceChanged": 465,
+  "tileChanged": 336,
+  "passFlip": 121,
+  "globalChosenUnavailable": 465,
+  "localOnlyActions": 0,
+  "byPolicy": {
+    "closed-branch-control": {
+      "n": 162,
+      "changed": 138,
+      "tileChanged": 94,
+      "passFlip": 10
+    },
+    "min-hand-pips": {
+      "n": 247,
+      "changed": 192,
+      "tileChanged": 136,
+      "passFlip": 58
+    },
+    "fast-doubles": {
+      "n": 185,
+      "changed": 135,
+      "tileChanged": 106,
+      "passFlip": 53
+    }
+  },
+  "examples": [
+    {
+      "seed": 1626000,
+      "rotation": 0,
+      "turn": 11,
+      "policy": "closed-branch-control",
+      "global": "single:up:3::3-5",
+      "current": "double-sequence:::3:",
+      "ends": [
+        5,
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "seed": 1626000,
+      "rotation": 1,
+      "turn": 17,
+      "policy": "min-hand-pips",
+      "global": "single:up:2::2-6",
+      "current": "double-sequence:::3:",
+      "ends": [
+        6,
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "seed": 1626001,
+      "rotation": 0,
+      "turn": 6,
+      "policy": "min-hand-pips",
+      "global": "single:left:4::4-6",
+      "current": "double-sequence:::3:",
+      "ends": [
+        4,
+        6,
+        1,
+        3
+      ]
+    },
+    {
+      "seed": 1626002,
+      "rotation": 0,
+      "turn": 13,
+      "policy": "fast-doubles",
+      "global": "single:down:2::2-4",
+      "current": "single:up:0::0-3",
+      "ends": [
+        3,
+        0,
+        5,
+        4
+      ]
+    },
+    {
+      "seed": 1626002,
+      "rotation": 1,
+      "turn": 7,
+      "policy": "closed-branch-control",
+      "global": "single:up:2::2-6",
+      "current": "single:down:2::2-5",
+      "ends": [
+        6,
+        1,
+        1,
+        5
+      ]
+    }
+  ]
+}
+```
+
+Reproduce from simulator directory with this function and `console.log(experiment(require))`:
+
+```js
+function experiment(require,start=1626000,count=200){
+const e=require('./engine'),d=require('./turn-dispatcher'),rr=require('./round-driver'),init=require('./initializer'),st=require('./strategy-runner'),c=require('./branch-current-full-round');
+const key=a=>a?[a.type,a.side||'',a.to??'',(a.numbers||[]).join(','),a.tile?e.tileKey(a.tile):''].join(':'):'pass';
+const group=a=>a?[a.type,(a.numbers||[]).slice().sort().join(','),a.tile?e.tileKey(a.tile):''].join(':'):'pass';
+const policies=['min-hand-pips','fast-doubles','closed-branch-control'];
+let z={deals:count,rounds:0,firstDifference:0,noDifference:0,choiceChanged:0,tileChanged:0,passFlip:0,globalChosenUnavailable:0,localOnlyActions:0,byPolicy:{},examples:[]};
+for(let seed=start;seed<start+count;seed++)for(let rotation=0;rotation<3;rotation++){
+ let s=init.initializeThreePlayerRound({seed,isFirstRound:false,previousWinnerIndex:seed%3}),l=c.currentInit(s);z.rounds++;let found=false;
+ while(!s.outcome&&s.turns<200){
+ const seat=s.currentPlayer,policy=policies[(seat+rotation)%3],ctx={seed,rotation,salt:1,turns:s.turns,player:seat};
+ if(l.currentPlayer!==seat||JSON.stringify(l.hands)!==JSON.stringify(s.hands)||JSON.stringify(l.branchState)!==JSON.stringify(s.branchState))throw Error('prefix mismatch');
+ const g=d.turnOptions(s.branchState,s.openingState,s.hands[seat],s.stock),a=c.actions(l,l.hands[seat]);if(s.stock.length)throw Error('unexpected stock');
+ const gk=new Set(g.actions.map(key)),ak=new Set(a.map(key));const diff=[...gk].some(k=>!ak.has(k))||[...ak].some(k=>!gk.has(k));
+ const ga=g.actions.length?st.chooseBy(policy,g,ctx):null,la=a.length?st.chooseBy(policy,{...g,actions:a},ctx):null;
+ if(diff){found=true;z.firstDifference++;let b=z.byPolicy[policy]||(z.byPolicy[policy]={n:0,changed:0,tileChanged:0,passFlip:0});b.n++;
+ const changed=key(ga)!==key(la),tile=group(ga)!==group(la),pass=!!ga!==!!la;
+ z.choiceChanged+=+changed;z.tileChanged+=+tile;z.passFlip+=+pass;b.changed+=+changed;b.tileChanged+=+tile;b.passFlip+=+pass;
+ z.globalChosenUnavailable+=+(!!ga&&!ak.has(key(ga)));z.localOnlyActions+=[...ak].filter(k=>!gk.has(k)).length;
+ if(z.examples.length<5&&tile)z.examples.push({seed,rotation,turn:s.turns,policy,global:key(ga),current:key(la),ends:e.SIDES.map(x=>s.branchState.branches[x].end)});
+ break;}
+ if(key(ga)!==key(la))throw Error('equal sets different deterministic choice');
+ s=rr.stepRound(s,()=>ga);c.currentStep(l,policy,ctx);
+ }
+ if(!found)z.noDifference++;
+}
+return z;
+}
+```
