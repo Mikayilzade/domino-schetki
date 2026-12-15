@@ -30,3 +30,24 @@ if(legal.length){opened.add(+legal[0][0]);hands[p]=hands[p].filter(t=>t!==legal[
 function rec(i,h){if(h.length===8){test(h);return}for(let j=i;j<=pool.length-(8-h.length);j++)rec(j+1,[...h,pool[j]])}
 rec(0,[]);console.log({n,ok,fail});
 ```
+
+# 2026-12-16 02:50 Asia/Baku — P01 actual dispatcher cross-check
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, provisional global-ever-open. Exhaustive same 12,870 snapshot allocations as PATTERNS.md, no random seeds, no new independent deals. Actual fetched CommonJS modules executed in V8 adapter. Fixed public loop, reject opponent deviations; no policy comparison. Results: {"n":12870,"accepted":3243,"verified":3243,"errors":0,"failReasons":{"opponent_2":3357,"opponent_1":6270}}. Counts are conditional snapshot certificates, not calibrated probabilities. Native gates not run; block scoring/loneZero not used. No match or regret metrics. Next: compare alternative public policies on rejected allocations and test alternative branch semantics. No live files or Actions changed.
+
+Source blobs: engine 82e5bd544a57683d5b4f7812beb2d4abf80da894; turn-kernel 94657896e1f8e471ceb2e9a65d1842b6102dff18; turn-dispatcher 55b0bcf3f1653c64b4e06bc95d7e917a480562a0; round-driver fbaad78865adbddde1ea6651e6a501dc0bde3203.
+
+Reproduce from simulator directory:
+```js
+function experiment(e,d,r){
+const own=[[2,2],[3,3],[4,4],[5,5],[0,1],[0,6],[1,6],[1,2],[1,3]],played=["1-1","1-4","1-5"],pool=e.createDoubleSixDeck().filter(t=>!own.some(x=>e.tileKey(x)===e.tileKey(t))&&!played.includes(e.tileKey(t)));
+let n=0,accepted=0,verified=0,errors=0,failReasons={};const plan=["0-1","0-6","1-6","1-2","1-3"],from=[1,0,6,1,1];
+function test(h){n++;let b=e.createBranchState([1,1]);b.branches.up.end=4;b.branches.left.end=5;let s={branchState:b,openingState:e.createOpeningState([1]),hands:[own,h,pool.filter(t=>!h.includes(t))],stock:[],currentPlayer:0,consecutivePasses:0,turns:0};let k=0;
+while(!s.outcome&&k<5){let o=d.turnOptions(s.branchState,s.openingState,s.hands[s.currentPlayer],s.stock),a=null;
+if(s.currentPlayer===0){a=o.actions.find(x=>x.tile&&e.tileKey(x.tile)===plan[k]&&x.from===from[k]);if(!a){failReasons.own=(failReasons.own||0)+1;return}k++;}
+else {let keys=[...new Set(o.actions.flatMap(x=>x.tiles?x.tiles.map(e.tileKey):[e.tileKey(x.tile)]))];if(keys.length>1||keys.some(x=>x!=="0-0"&&x!=="6-6")){let key="opponent_"+k;failReasons[key]=(failReasons[key]||0)+1;return}a=o.actions[0]||null;}
+s=r.stepRound(s,()=>a);}
+accepted++;if(s.outcome?.kind==="finish"&&s.outcome.playerIndex===0&&s.outcome.minus===-40)verified++;else errors++;}
+function rec(i,h){if(h.length===8){test(h);return}for(let j=i;j<=pool.length-(8-h.length);j++)rec(j+1,[...h,pool[j]])}rec(0,[]);return {n,accepted,verified,errors,failReasons}}
+console.log(experiment(require('./engine'),require('./turn-dispatcher'),require('./round-driver')));
+```
