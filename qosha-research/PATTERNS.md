@@ -51,3 +51,120 @@ accepted++;if(s.outcome?.kind==="finish"&&s.outcome.playerIndex===0&&s.outcome.m
 function rec(i,h){if(h.length===8){test(h);return}for(let j=i;j<=pool.length-(8-h.length);j++)rec(j+1,[...h,pool[j]])}rec(0,[]);return {n,accepted,verified,errors,failReasons}}
 console.log(experiment(require('./engine'),require('./turn-dispatcher'),require('./round-driver')));
 ```
+
+
+## 2026-12-16 03:50 Asia/Baku — P01 matched public-policy pilot
+
+Engine qosha-research-0.5.3 / qosa-1.0.0; global-ever-open provisional. 200 snapshot draws with replacement, seeds 61514000..61514199, 1800 continuations. Actual fetched modules in V8 adapter. Three opponent policies, forward and reverse loop versus moderate-double-hold baseline; on unavailable planned action abandon plan for baseline. Passes do not advance plan. First matching legal branch. No hidden-hand access by own policy. Uniform snapshot not choice-conditioned posterior; LCG shuffle not independently validated. Native gates not run; block allocation and loneZero unused. Raw pip sums, turns, finish and minus counts; no median or match ranking. Previous 12870 exhaustive certificates separate, not additive independent evidence. Next: exact enumeration in batches, adaptive deviations and alternative branch semantics. No live files or Actions changed.
+
+Source blobs: engine 82e5bd544a57683d5b4f7812beb2d4abf80da894; turn-kernel 94657896e1f8e471ceb2e9a65d1842b6102dff18; turn-dispatcher 55b0bcf3f1653c64b4e06bc95d7e917a480562a0; round-driver fbaad78865adbddde1ea6651e6a501dc0bde3203; initializer 2fad29e516454580ec9a06115354e9866f3096e6; strategy-runner 511e02ea7b3d33c34c04457a21e3c1b82706b07c
+
+```json
+{
+  "worlds": 200,
+  "rows": {
+    "min-hand-pips/forward": {
+      "wins": 187,
+      "minus": {
+        "0": 104,
+        "-10": 32,
+        "-40": 51
+      },
+      "pips": 68,
+      "blocks": 3,
+      "turns": 3696
+    },
+    "min-hand-pips/reverse": {
+      "wins": 175,
+      "minus": {
+        "0": 107,
+        "-10": 17,
+        "-40": 51
+      },
+      "pips": 68,
+      "blocks": 3,
+      "turns": 3755
+    },
+    "min-hand-pips/baseline": {
+      "wins": 165,
+      "minus": {
+        "0": 159,
+        "-10": 6
+      },
+      "pips": 114,
+      "blocks": 2,
+      "turns": 4095
+    },
+    "fast-doubles/forward": {
+      "wins": 187,
+      "minus": {
+        "0": 104,
+        "-10": 32,
+        "-40": 51
+      },
+      "pips": 68,
+      "blocks": 3,
+      "turns": 3696
+    },
+    "fast-doubles/reverse": {
+      "wins": 189,
+      "minus": {
+        "0": 121,
+        "-10": 17,
+        "-40": 51
+      },
+      "pips": 31,
+      "blocks": 2,
+      "turns": 3685
+    },
+    "fast-doubles/baseline": {
+      "wins": 181,
+      "minus": {
+        "0": 178,
+        "-10": 3
+      },
+      "pips": 43,
+      "blocks": 3,
+      "turns": 4111
+    },
+    "closed-branch-control/forward": {
+      "wins": 168,
+      "minus": {
+        "0": 89,
+        "-10": 28,
+        "-40": 51
+      },
+      "pips": 167,
+      "blocks": 4,
+      "turns": 3834
+    },
+    "closed-branch-control/reverse": {
+      "wins": 175,
+      "minus": {
+        "0": 107,
+        "-10": 17,
+        "-40": 51
+      },
+      "pips": 68,
+      "blocks": 3,
+      "turns": 3755
+    },
+    "closed-branch-control/baseline": {
+      "wins": 178,
+      "minus": {
+        "0": 167,
+        "-10": 11
+      },
+      "pips": 63,
+      "blocks": 2,
+      "turns": 4059
+    }
+  }
+}
+```
+
+Reproduction:
+```js
+function experiment(req){const e=req('./engine'),r=req('./round-driver'),st=req('./strategy-runner');const own=[[2,2],[3,3],[4,4],[5,5],[0,1],[0,6],[1,6],[1,2],[1,3]],pool=e.createDoubleSixDeck().filter(t=>!own.some(x=>e.tileKey(x)===e.tileKey(t))&&!["1-1","1-4","1-5"].includes(e.tileKey(t)));let z={worlds:0,rows:{}};const policies=['min-hand-pips','fast-doubles','closed-branch-control'],plans=['forward','reverse','baseline'];for(const p of policies)for(const a of plans)z.rows[p+'/'+a]={wins:0,minus:{},pips:0,blocks:0,turns:0};for(let seed=61514000;seed<61514200;seed++){z.worlds++;const h=pool.slice(),rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};let state=seed;for(let j=15;j>0;j--){let k=Math.floor(rand()*(j+1));[h[j],h[k]]=[h[k],h[j]]}let b=e.createBranchState([1,1]);b.branches.up.end=4;b.branches.left.end=5;const s={branchState:b,openingState:e.createOpeningState([1]),hands:[own,h.slice(0,8),h.slice(8)],stock:[],currentPlayer:0,consecutivePasses:0,turns:0};for(const p of policies)for(const a of plans){const plan=a==='forward'?['0-1','0-6','1-6','1-2','1-3']:a==='reverse'?['1-6','0-6','0-1','1-2','1-3']:[];let k=0;const out=r.runRound(s,(o,t)=>{if(t.currentPlayer===0&&k<plan.length){const x=o.actions.find(x=>x.tile&&e.tileKey(x.tile)===plan[k]);k++;if(x)return x;k=plan.length;}return st.chooseBy(t.currentPlayer===0?'moderate-double-hold':p,o,{seed,turns:t.turns,player:t.currentPlayer});});const m=z.rows[p+'/'+a];m.pips+=e.pipSum(out.hands[0]);m.turns+=out.turns;m.blocks+=+(out.outcome.kind==='block');if(out.outcome.kind==='finish'&&out.outcome.playerIndex===0){m.wins++;m.minus[out.outcome.minus]=(m.minus[out.outcome.minus]||0)+1;}}}return z}
+console.log(experiment(require));
+```
