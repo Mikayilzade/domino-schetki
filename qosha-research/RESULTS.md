@@ -9970,3 +9970,19 @@ return z;
 
 console.log(experiment(require));
 ```
+
+
+## 2026-12-15 11:52 Asia/Baku — hidden allocation holdout pilot
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0; same eight module blobs as preceding common-action minimax holdout. Executed actual fetched CommonJS modules in isolated V8 adapter, not native validation gates. 40 new deal seeds 1629000..1629039, rotation 0, seat policies min-hand-pips / fast-doubles / closed-branch-control. First action-set divergence between global-ever-open and current-all models; retain positions with at least two common labeled actions (24/40). No deduplication. Stock empty. Fix acting hand, branch state and opponent hand sizes; sort remaining unknown tiles by tileKey, Fisher-Yates shuffle using LCG state=(seed XOR 0xabc123) unsigned, update state=(imul(state,1664525)+1013904223) unsigned, uniform index floor(state/2^32*(i+1)). Assign first opponent (ascending seat index) its known hand size and remainder to second. Twelve training and twelve subsequent test draws per position, with replacement; random streams disjoint in draw order, not guaranteed distinct allocations. No conditioning on historical passes or choices, hence potentially history-inconsistent worlds; provisional snapshot prior, not a calibrated real-game posterior. No actual opponent allocation used for choosing candidate beyond union of unknown stones and public hand sizes.
+
+For each training world force each common action in both models, then continue same seat policies with context {seed,rotation:0,salt:1,turns,player}. Minimize maximum of the two model-specific expected raw-pip regrets relative to best training action for each model; ties by sum of expected pips then action key. Baseline chooses its seat policy restricted to common actions. Test only selected baseline and robust action on same twelve new worlds in both models. Action key and prefix traversal as preceding run. No block score allocation or loneZero interpretation used. Test worst metric is max of the two model mean raw pips per position (NOT oracle regret).
+
+Results: 288 training and 288 test world draws, 2,976 model continuations; 10/24 choices changed. Test sums over 288 worlds per model: baseline global 1076, current 5433; robust global 1048, current 5098. Mean worst-model remainder 18.865 -> 17.701 (delta -1.163 pips; approximate deal-clustered SE 0.497, exploratory 95% t interval -2.191 to -0.135). Across 576 model-world outcomes, acting-seat first finishes 100 -> 112, opponent minus finishes 19 -> 27. Tradeoff: lower raw remainder but higher opponent-minus risk. No claim of physical-game benefit or calibrated win rate. No median/length/double-value metrics in this targeted pilot. No native gate run. Previous 180 deal/2462 continuation common-action cohorts separate; this pilot adds 40 deals and 2976 continuations, not interchangeable estimands.
+
+Per-deal test sums [seed, baseline global, baseline current, robust global, robust current]:
+```json
+[[1629000,24,253,24,253],[1629003,24,175,24,175],[1629004,21,129,21,129],[1629005,49,223,60,177],[1629006,97,244,97,244],[1629007,72,350,20,256],[1629008,39,216,39,216],[1629009,36,234,30,147],[1629011,10,166,22,162],[1629013,45,121,51,142],[1629014,11,243,11,243],[1629015,9,230,9,230],[1629017,85,359,92,359],[1629019,61,155,92,133],[1629021,28,241,19,192],[1629022,73,255,54,206],[1629023,21,191,21,191],[1629024,190,315,181,310],[1629027,26,136,26,136],[1629028,9,132,9,132],[1629029,24,163,24,163],[1629030,64,212,64,212],[1629032,24,380,24,380],[1629034,34,310,34,310]]
+```
+
+Next: replay observed prefix to reject impossible hidden allocations, then replicate on disjoint deals with larger train/test world counts and explicit opponent-minus penalty sensitivity. Persist standalone runner and native gate recovery remain pending. No live PWA or Actions changes.
