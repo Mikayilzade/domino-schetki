@@ -9840,3 +9840,65 @@ for(let seed=start;seed<start+count;seed++)for(let rotation=0;rotation<3;rotatio
 return z;
 }
 ```
+
+
+## 2026-12-15 06:49 Asia/Baku — common-action counterfactual at first branch divergence
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0, 3×9. Seeds 1627000–1627059, 60 deals, three rotations, min-hand-pips / fast-doubles / closed-branch-control. At first divergent legal set, force every shared labeled action if at least two exist, then continue with identical deterministic policies separately under global-ever-open and current-all. Exact repeat in isolated V8 CommonJS adapter; native gates not executed. Full-information oracle, not hidden-world advice. Block allocation and match scoring excluded; finish means empty hand only. Pip regret uses terminal raw pips, not score delta. Counts of rotations/actions are correlated within deal; no independence or physical-rule claim. Source blobs: {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c","branch-side-full-round":"19d9a20c64db756353e1afeb62e3ca67ba6b34f8","branch-current-full-round":"729ccfb3a55328a960e5a3a9a10ea3bcbb45e412"}.
+
+```json
+{
+  "deals": 60,
+  "prefixes": 180,
+  "divergences": 180,
+  "eligible": 108,
+  "commonActions": 416,
+  "rollouts": 832,
+  "bestPipDisjoint": 32,
+  "bestFinishDisjoint": 2,
+  "baselinePipRegretGlobal": 186,
+  "baselinePipRegretCurrent": 211,
+  "clustersWithPipDisagreement": 28,
+  "blocksGlobal": 10,
+  "blocksCurrent": 387
+}
+```
+
+Next: deduplicate equivalent double-order actions, replicate on disjoint seeds, and compare robust common-action minimax regret with policy baseline; native validation remains pending. No live PWA changes.
+
+Reproduction (from simulator directory):
+```js
+function experiment(require,start=1627000,count=60){
+const e=require('./engine'),d=require('./turn-dispatcher'),rr=require('./round-driver'),init=require('./initializer'),st=require('./strategy-runner'),c=require('./branch-current-full-round');
+const key=a=>a?[a.type,a.side||'',a.to??'',(a.numbers||[]).join(','),a.tile?e.tileKey(a.tile):''].join(':'):'pass';
+const policies=['min-hand-pips','fast-doubles','closed-branch-control'],choose=st.chooseBy;
+let z={deals:count,prefixes:0,divergences:0,eligible:0,commonActions:0,rollouts:0,bestPipDisjoint:0,bestFinishDisjoint:0,baselinePipRegretGlobal:0,baselinePipRegretCurrent:0,clustersWithPipDisagreement:0,blocksGlobal:0,blocksCurrent:0};
+function copy(l){return {...l,branchState:e.cloneBranchState(l.branchState),hands:l.hands.map(h=>h.map(t=>[...t])),stock:l.stock.map(t=>[...t]),usedNumbers:new Set(l.usedNumbers),openBySide:Object.fromEntries(Object.entries(l.openBySide).map(([k,v])=>[k,new Set(v)])),counters:{...l.counters}};}
+for(let seed=start;seed<start+count;seed++){let cluster=false;for(let rotation=0;rotation<3;rotation++){
+let s=init.initializeThreePlayerRound({seed,isFirstRound:false,previousWinnerIndex:seed%3}),l=c.currentInit(s);z.prefixes++;
+const ctx={seed,rotation,salt:1},policy=p=>policies[(p+rotation)%3];
+while(!s.outcome&&s.turns<200){
+const p=s.currentPlayer,g=d.turnOptions(s.branchState,s.openingState,s.hands[p],s.stock),a=c.actions(l,l.hands[p]);if(s.stock.length)throw Error('stock');
+if(l.currentPlayer!==p||JSON.stringify(l.hands)!==JSON.stringify(s.hands)||JSON.stringify(l.branchState)!==JSON.stringify(s.branchState))throw Error('prefix');
+const ak=new Set(a.map(key)),gk=new Set(g.actions.map(key)),ga=g.actions.length?choose(policy(p),g,{...ctx,turns:s.turns,player:p}):null;
+if([...gk].some(k=>!ak.has(k))||[...ak].some(k=>!gk.has(k))){
+z.divergences++;const common=g.actions.filter(x=>ak.has(key(x)));if(common.length<2)break;z.eligible++;z.commonActions+=common.length;
+let rows=[];for(const action of common){
+let G=rr.stepRound(s,()=>action);G=rr.runRound(G,(o,t)=>choose(policy(t.currentPlayer),o,{...ctx,turns:t.turns,player:t.currentPlayer}));
+let L=copy(l);try{st.chooseBy=(name,o)=>{const match=o.actions.find(x=>key(x)===key(action));if(!match)throw Error('forced action missing');return match;};c.currentStep(L,policy(p),ctx);}finally{st.chooseBy=choose;}
+while(!L.outcome&&L.turns<200)c.currentStep(L,policy(L.currentPlayer),ctx);
+if(!L.outcome||G.outcome.kind==='unresolved')throw Error('unresolved');
+z.rollouts+=2;z.blocksGlobal+=+(G.outcome.kind==='block');z.blocksCurrent+=+(L.outcome.kind==='block');
+rows.push({k:key(action),g:e.pipSum(G.hands[p]),l:e.pipSum(L.hands[p]),gw:+(G.outcome.kind==='finish'&&G.outcome.playerIndex===p),lw:+(L.outcome.kind==='finish'&&L.outcome.playerIndex===p)});
+}
+const mg=Math.min(...rows.map(x=>x.g)),ml=Math.min(...rows.map(x=>x.l)),wg=Math.max(...rows.map(x=>x.gw)),wl=Math.max(...rows.map(x=>x.lw));
+const dis=!rows.some(x=>x.g===mg&&x.l===ml);z.bestPipDisjoint+=+dis;cluster||=dis;z.bestFinishDisjoint+=+!rows.some(x=>x.gw===wg&&x.lw===wl);
+const baseline=choose(policy(p),{...g,actions:common},{...ctx,turns:s.turns,player:p}),b=rows.find(x=>x.k===key(baseline));z.baselinePipRegretGlobal+=b.g-mg;z.baselinePipRegretCurrent+=b.l-ml;break;
+}
+s=rr.stepRound(s,()=>ga);c.currentStep(l,policy(p),ctx);
+}
+}z.clustersWithPipDisagreement+=+cluster;}
+return z;
+}
+console.log(experiment(require));
+```
