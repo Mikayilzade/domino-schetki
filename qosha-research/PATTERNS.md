@@ -168,3 +168,163 @@ Reproduction:
 function experiment(req){const e=req('./engine'),r=req('./round-driver'),st=req('./strategy-runner');const own=[[2,2],[3,3],[4,4],[5,5],[0,1],[0,6],[1,6],[1,2],[1,3]],pool=e.createDoubleSixDeck().filter(t=>!own.some(x=>e.tileKey(x)===e.tileKey(t))&&!["1-1","1-4","1-5"].includes(e.tileKey(t)));let z={worlds:0,rows:{}};const policies=['min-hand-pips','fast-doubles','closed-branch-control'],plans=['forward','reverse','baseline'];for(const p of policies)for(const a of plans)z.rows[p+'/'+a]={wins:0,minus:{},pips:0,blocks:0,turns:0};for(let seed=61514000;seed<61514200;seed++){z.worlds++;const h=pool.slice(),rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};let state=seed;for(let j=15;j>0;j--){let k=Math.floor(rand()*(j+1));[h[j],h[k]]=[h[k],h[j]]}let b=e.createBranchState([1,1]);b.branches.up.end=4;b.branches.left.end=5;const s={branchState:b,openingState:e.createOpeningState([1]),hands:[own,h.slice(0,8),h.slice(8)],stock:[],currentPlayer:0,consecutivePasses:0,turns:0};for(const p of policies)for(const a of plans){const plan=a==='forward'?['0-1','0-6','1-6','1-2','1-3']:a==='reverse'?['1-6','0-6','0-1','1-2','1-3']:[];let k=0;const out=r.runRound(s,(o,t)=>{if(t.currentPlayer===0&&k<plan.length){const x=o.actions.find(x=>x.tile&&e.tileKey(x.tile)===plan[k]);k++;if(x)return x;k=plan.length;}return st.chooseBy(t.currentPlayer===0?'moderate-double-hold':p,o,{seed,turns:t.turns,player:t.currentPlayer});});const m=z.rows[p+'/'+a];m.pips+=e.pipSum(out.hands[0]);m.turns+=out.turns;m.blocks+=+(out.outcome.kind==='block');if(out.outcome.kind==='finish'&&out.outcome.playerIndex===0){m.wins++;m.minus[out.outcome.minus]=(m.minus[out.outcome.minus]||0)+1;}}}return z}
 console.log(experiment(require));
 ```
+
+
+## 2026-12-16 04:54 Asia/Baku — P01 adaptive holdout
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, same six source blobs as preceding run. Global-ever-open provisional. 400 new snapshot draws with replacement, seeds 61514200..61514599, 4800 matched continuations. Adaptive policy uses only own hand and public ends/open numbers: immediate four-double finish first; otherwise rank singles by 10×distinct covered own doubles +25 for cycle tile + open end count, stable ties; fallback moderate-double-hold. Comparison forward/reverse/baseline, three opponent policies. This is a heuristic selected without tuning on this holdout; uniform snapshot prior not choice-conditioned, no native gates, block allocation/loneZero unused. Raw remainder sums and median, first finishes, minus counts, turns and blocks below. No match ranking or regret. Prior 200 draws/1800 continuations separate; cumulative matched policy draws 600 and continuations 6600, not necessarily unique worlds. Exact 12870 certificates separate. Next: compare adaptive decisions on deviations with matched hidden-world rollout regret; test alternate branch model. No live files or Actions changed.
+
+```json
+{
+  "worlds": 400,
+  "rows": {
+    "min-hand-pips/forward": {
+      "wins": 366,
+      "minus": {
+        "0": 210,
+        "-10": 55,
+        "-40": 101
+      },
+      "pips": 152,
+      "blocks": 7,
+      "turns": 7461,
+      "median": 0
+    },
+    "min-hand-pips/reverse": {
+      "wins": 336,
+      "minus": {
+        "0": 188,
+        "-40": 101,
+        "-10": 47
+      },
+      "pips": 226,
+      "blocks": 4,
+      "turns": 7625,
+      "median": 0
+    },
+    "min-hand-pips/adaptive": {
+      "wins": 391,
+      "minus": {
+        "0": 154,
+        "-10": 136,
+        "-40": 101
+      },
+      "pips": 49,
+      "blocks": 3,
+      "turns": 7391,
+      "median": 0
+    },
+    "min-hand-pips/baseline": {
+      "wins": 341,
+      "minus": {
+        "0": 323,
+        "-10": 18
+      },
+      "pips": 190,
+      "blocks": 2,
+      "turns": 8159,
+      "median": 0
+    },
+    "fast-doubles/forward": {
+      "wins": 366,
+      "minus": {
+        "0": 210,
+        "-10": 55,
+        "-40": 101
+      },
+      "pips": 152,
+      "blocks": 7,
+      "turns": 7461,
+      "median": 0
+    },
+    "fast-doubles/reverse": {
+      "wins": 375,
+      "minus": {
+        "0": 224,
+        "-10": 50,
+        "-40": 101
+      },
+      "pips": 85,
+      "blocks": 5,
+      "turns": 7510,
+      "median": 0
+    },
+    "fast-doubles/adaptive": {
+      "wins": 391,
+      "minus": {
+        "0": 154,
+        "-10": 136,
+        "-40": 101
+      },
+      "pips": 49,
+      "blocks": 3,
+      "turns": 7391,
+      "median": 0
+    },
+    "fast-doubles/baseline": {
+      "wins": 359,
+      "minus": {
+        "0": 354,
+        "-10": 5
+      },
+      "pips": 118,
+      "blocks": 4,
+      "turns": 8241,
+      "median": 0
+    },
+    "closed-branch-control/forward": {
+      "wins": 342,
+      "minus": {
+        "0": 191,
+        "-10": 50,
+        "-40": 101
+      },
+      "pips": 308,
+      "blocks": 9,
+      "turns": 7665,
+      "median": 0
+    },
+    "closed-branch-control/reverse": {
+      "wins": 336,
+      "minus": {
+        "0": 188,
+        "-40": 101,
+        "-10": 47
+      },
+      "pips": 226,
+      "blocks": 4,
+      "turns": 7625,
+      "median": 0
+    },
+    "closed-branch-control/adaptive": {
+      "wins": 391,
+      "minus": {
+        "0": 154,
+        "-10": 136,
+        "-40": 101
+      },
+      "pips": 49,
+      "blocks": 3,
+      "turns": 7391,
+      "median": 0
+    },
+    "closed-branch-control/baseline": {
+      "wins": 346,
+      "minus": {
+        "0": 330,
+        "-10": 16
+      },
+      "pips": 141,
+      "blocks": 1,
+      "turns": 8184,
+      "median": 0
+    }
+  }
+}
+```
+
+Reproduction:
+```js
+function experiment(req){const e=req('./engine'),r=req('./round-driver'),st=req('./strategy-runner');const own=[[2,2],[3,3],[4,4],[5,5],[0,1],[0,6],[1,6],[1,2],[1,3]],pool=e.createDoubleSixDeck().filter(t=>!own.some(x=>e.tileKey(x)===e.tileKey(t))&&!["1-1","1-4","1-5"].includes(e.tileKey(t)));let z={worlds:0,rows:{}};const policies=['min-hand-pips','fast-doubles','closed-branch-control'],plans=['forward','reverse','adaptive','baseline'];for(const p of policies)for(const a of plans)z.rows[p+'/'+a]={wins:0,minus:{},pips:0,blocks:0,turns:0,remainders:[]};for(let seed=61514200;seed<61514600;seed++){z.worlds++;const h=pool.slice();let state=seed;for(let j=15;j>0;j--){state=(Math.imul(state,1664525)+1013904223)>>>0;let k=Math.floor(state/4294967296*(j+1));[h[j],h[k]]=[h[k],h[j]]}let b=e.createBranchState([1,1]);b.branches.up.end=4;b.branches.left.end=5;const s={branchState:b,openingState:e.createOpeningState([1]),hands:[own,h.slice(0,8),h.slice(8)],stock:[],currentPlayer:0,consecutivePasses:0,turns:0};for(const p of policies)for(const a of plans){const plan=a==='forward'?['0-1','0-6','1-6','1-2','1-3']:a==='reverse'?['1-6','0-6','0-1','1-2','1-3']:[];let k=0;const out=r.runRound(s,(o,t)=>{if(t.currentPlayer===0){if(a==='adaptive'){const f=o.actions.find(x=>x.type==='mixed-finish'&&x.numbers.length===4)||o.actions.find(x=>x.type==='double-sequence'&&x.numbers.length===4);if(f)return f;const singles=o.actions.filter(x=>x.type==='single');if(singles.length){const targets=new Set(t.hands[0].filter(x=>x[0]===x[1]).map(x=>x[0]));const score=x=>{const ends=e.SIDES.map(side=>side===x.side?x.to:t.branchState.branches[side].end);const covered=new Set(ends.filter(n=>targets.has(n))).size;const free=ends.filter(n=>t.openingState.openedNumbers.has(n)).length;const cycle=['0-1','0-6','1-6'].includes(e.tileKey(x.tile));return covered*10+(cycle?25:0)+free;};return singles.slice().sort((x,y)=>score(y)-score(x))[0];}}if(k<plan.length){const x=o.actions.find(x=>x.tile&&e.tileKey(x.tile)===plan[k]);k++;if(x)return x;k=plan.length;}}return st.chooseBy(t.currentPlayer===0?'moderate-double-hold':p,o,{seed,turns:t.turns,player:t.currentPlayer});});const m=z.rows[p+'/'+a],pip=e.pipSum(out.hands[0]);m.pips+=pip;m.remainders.push(pip);m.turns+=out.turns;m.blocks+=+(out.outcome.kind==='block');if(out.outcome.kind==='finish'&&out.outcome.playerIndex===0){m.wins++;m.minus[out.outcome.minus]=(m.minus[out.outcome.minus]||0)+1;}}}for(const m of Object.values(z.rows)){m.remainders.sort((a,b)=>a-b);m.median=(m.remainders[199]+m.remainders[200])/2;delete m.remainders}return z}
+console.log(experiment(require));
+```
