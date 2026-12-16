@@ -328,3 +328,203 @@ Reproduction:
 function experiment(req){const e=req('./engine'),r=req('./round-driver'),st=req('./strategy-runner');const own=[[2,2],[3,3],[4,4],[5,5],[0,1],[0,6],[1,6],[1,2],[1,3]],pool=e.createDoubleSixDeck().filter(t=>!own.some(x=>e.tileKey(x)===e.tileKey(t))&&!["1-1","1-4","1-5"].includes(e.tileKey(t)));let z={worlds:0,rows:{}};const policies=['min-hand-pips','fast-doubles','closed-branch-control'],plans=['forward','reverse','adaptive','baseline'];for(const p of policies)for(const a of plans)z.rows[p+'/'+a]={wins:0,minus:{},pips:0,blocks:0,turns:0,remainders:[]};for(let seed=61514200;seed<61514600;seed++){z.worlds++;const h=pool.slice();let state=seed;for(let j=15;j>0;j--){state=(Math.imul(state,1664525)+1013904223)>>>0;let k=Math.floor(state/4294967296*(j+1));[h[j],h[k]]=[h[k],h[j]]}let b=e.createBranchState([1,1]);b.branches.up.end=4;b.branches.left.end=5;const s={branchState:b,openingState:e.createOpeningState([1]),hands:[own,h.slice(0,8),h.slice(8)],stock:[],currentPlayer:0,consecutivePasses:0,turns:0};for(const p of policies)for(const a of plans){const plan=a==='forward'?['0-1','0-6','1-6','1-2','1-3']:a==='reverse'?['1-6','0-6','0-1','1-2','1-3']:[];let k=0;const out=r.runRound(s,(o,t)=>{if(t.currentPlayer===0){if(a==='adaptive'){const f=o.actions.find(x=>x.type==='mixed-finish'&&x.numbers.length===4)||o.actions.find(x=>x.type==='double-sequence'&&x.numbers.length===4);if(f)return f;const singles=o.actions.filter(x=>x.type==='single');if(singles.length){const targets=new Set(t.hands[0].filter(x=>x[0]===x[1]).map(x=>x[0]));const score=x=>{const ends=e.SIDES.map(side=>side===x.side?x.to:t.branchState.branches[side].end);const covered=new Set(ends.filter(n=>targets.has(n))).size;const free=ends.filter(n=>t.openingState.openedNumbers.has(n)).length;const cycle=['0-1','0-6','1-6'].includes(e.tileKey(x.tile));return covered*10+(cycle?25:0)+free;};return singles.slice().sort((x,y)=>score(y)-score(x))[0];}}if(k<plan.length){const x=o.actions.find(x=>x.tile&&e.tileKey(x.tile)===plan[k]);k++;if(x)return x;k=plan.length;}}return st.chooseBy(t.currentPlayer===0?'moderate-double-hold':p,o,{seed,turns:t.turns,player:t.currentPlayer});});const m=z.rows[p+'/'+a],pip=e.pipSum(out.hands[0]);m.pips+=pip;m.remainders.push(pip);m.turns+=out.turns;m.blocks+=+(out.outcome.kind==='block');if(out.outcome.kind==='finish'&&out.outcome.playerIndex===0){m.wins++;m.minus[out.outcome.minus]=(m.minus[out.outcome.minus]||0)+1;}}}for(const m of Object.values(z.rows)){m.remainders.sort((a,b)=>a-b);m.median=(m.remainders[199]+m.remainders[200])/2;delete m.remainders}return z}
 console.log(experiment(require));
 ```
+
+
+# 2026-12-16 05:54 Asia/Baku — generalization of double coverage
+Engine qosha-research-0.5.3 / qosa-1.0.0; provisional global-ever-open. Actual fetched modules in isolated V8 CommonJS adapter; native gates not executed. 400 new random subsequent-round deal seeds 61515000..61515399, all three focal seats, matched baseline and coverage policies, 2400 continuations if no duplicates. Unlike P01, no fixed hand or opening. Coverage drops the special cycle bonus, prioritizes distinct covered own doubles when holding at least two, otherwise baseline; immediate finishes first. Opponents fixed by relative seat (fast-doubles, closed-branch-control), orbit tie-break. Initial double count measured after mandatory opening. No hidden-hand access by focal policy. Block winner, loneZero and match ranking not inferred; no regret or alternative branch model in this pilot. Exploratory clustered sample, not proof of real-game benefit. Prior 6600 P01 continuations and 12870 snapshot allocations separate. Next: inspect paired per-deal differences and test coverage threshold on independent seeds; extract more common tactical patterns. No live files or Actions changed.
+
+Source blobs: {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c"}
+
+Results (pips and turns are sums):
+```json
+{
+  "unique": 400,
+  "duplicates": 0,
+  "rows": {
+    "baseline/3": {
+      "n": 255,
+      "wins": 128,
+      "minus": {
+        "0": 103,
+        "-10": 23,
+        "-20": 2
+      },
+      "pips": 817,
+      "blocks": 3,
+      "turns": 6358,
+      "unresolved": 0,
+      "median": 0
+    },
+    "coverage/3": {
+      "n": 255,
+      "wins": 170,
+      "minus": {
+        "0": 141,
+        "-10": 28,
+        "-20": 1
+      },
+      "pips": 624,
+      "blocks": 3,
+      "turns": 6198,
+      "unresolved": 0,
+      "median": 0
+    },
+    "baseline/1": {
+      "n": 308,
+      "wins": 58,
+      "minus": {
+        "0": 44,
+        "-10": 14
+      },
+      "pips": 1985,
+      "blocks": 3,
+      "turns": 7875,
+      "unresolved": 0,
+      "median": 5
+    },
+    "coverage/1": {
+      "n": 308,
+      "wins": 58,
+      "minus": {
+        "0": 44,
+        "-10": 14
+      },
+      "pips": 1985,
+      "blocks": 3,
+      "turns": 7875,
+      "unresolved": 0,
+      "median": 5
+    },
+    "baseline/2": {
+      "n": 485,
+      "wins": 158,
+      "minus": {
+        "0": 142,
+        "-10": 16
+      },
+      "pips": 2179,
+      "blocks": 3,
+      "turns": 12296,
+      "unresolved": 0,
+      "median": 3
+    },
+    "coverage/2": {
+      "n": 485,
+      "wins": 214,
+      "minus": {
+        "0": 186,
+        "-10": 28
+      },
+      "pips": 2039,
+      "blocks": 6,
+      "turns": 12174,
+      "unresolved": 0,
+      "median": 2
+    },
+    "baseline/4": {
+      "n": 79,
+      "wins": 54,
+      "minus": {
+        "0": 42,
+        "-10": 12
+      },
+      "pips": 176,
+      "blocks": 0,
+      "turns": 1874,
+      "unresolved": 0,
+      "median": 0
+    },
+    "coverage/4": {
+      "n": 79,
+      "wins": 65,
+      "minus": {
+        "0": 50,
+        "-10": 12,
+        "-20": 3
+      },
+      "pips": 114,
+      "blocks": 0,
+      "turns": 1778,
+      "unresolved": 0,
+      "median": 0
+    },
+    "baseline/0": {
+      "n": 65,
+      "wins": 5,
+      "minus": {
+        "0": 5
+      },
+      "pips": 547,
+      "blocks": 2,
+      "turns": 1619,
+      "unresolved": 0,
+      "median": 7
+    },
+    "coverage/0": {
+      "n": 65,
+      "wins": 5,
+      "minus": {
+        "0": 5
+      },
+      "pips": 547,
+      "blocks": 2,
+      "turns": 1619,
+      "unresolved": 0,
+      "median": 7
+    },
+    "baseline/5": {
+      "n": 7,
+      "wins": 3,
+      "minus": {
+        "0": 2,
+        "-10": 1
+      },
+      "pips": 14,
+      "blocks": 1,
+      "turns": 157,
+      "unresolved": 0,
+      "median": 1
+    },
+    "coverage/5": {
+      "n": 7,
+      "wins": 5,
+      "minus": {
+        "0": 5
+      },
+      "pips": 17,
+      "blocks": 0,
+      "turns": 162,
+      "unresolved": 0,
+      "median": 0
+    },
+    "baseline/6": {
+      "n": 1,
+      "wins": 1,
+      "minus": {
+        "0": 1
+      },
+      "pips": 0,
+      "blocks": 0,
+      "turns": 17,
+      "unresolved": 0,
+      "median": 0
+    },
+    "coverage/6": {
+      "n": 1,
+      "wins": 0,
+      "minus": {},
+      "pips": 7,
+      "blocks": 0,
+      "turns": 25,
+      "unresolved": 0,
+      "median": 7
+    }
+  }
+}
+```
+
+Reproduction from simulator directory:
+```js
+function experiment(req){const e=req('./engine'),r=req('./round-driver'),i=req('./initializer'),st=req('./strategy-runner');const rows={},seen=new Set();let duplicates=0;const policies=['min-hand-pips','fast-doubles','closed-branch-control'];for(let seed=61515000;seed<61515400;seed++){const deal=e.dealThreeByNine(seed),key=JSON.stringify(deal.hands.map(h=>h.map(e.tileKey).sort()).concat([deal.stock.map(e.tileKey)]));if(seen.has(key)){duplicates++;continue}seen.add(key);const s=i.initializeThreePlayerRoundFromDeal({...deal,previousWinnerIndex:seed%3});for(let seat=0;seat<3;seat++){const doubles=s.hands[seat].filter(t=>t[0]===t[1]).length;for(const mode of ['baseline','coverage']){const out=r.runRound(s,(o,t)=>{const p=t.currentPlayer,ctx={seed,turns:t.turns,player:p,state:t};if(p!==seat)return st.chooseBy(policies[(p-seat+3)%3]+'-orbit-v1',o,ctx);if(mode==='coverage'){const f=o.actions.filter(a=>a.type==='mixed-finish'||a.type==='double-sequence'&&a.tiles.length===o.hand.length);if(f.length)return f.sort((a,b)=>b.tiles.length-a.tiles.length)[0];const singles=o.actions.filter(a=>a.type==='single');if(singles.length&&o.hand.filter(x=>x[0]===x[1]).length>=2){const targets=new Set(o.hand.filter(x=>x[0]===x[1]).map(x=>x[0]));const score=a=>{const ends=e.SIDES.map(side=>side===a.side?a.to:t.branchState.branches[side].end);return 10*new Set(ends.filter(n=>targets.has(n))).size+ends.filter(n=>t.openingState.openedNumbers.has(n)).length};return singles.sort((a,b)=>score(b)-score(a)||st.orbitKey(a,t).localeCompare(st.orbitKey(b,t)))[0]}}return st.chooseBy('moderate-double-hold-orbit-v1',o,ctx)});const k=mode+'/'+doubles,m=rows[k]??={n:0,wins:0,minus:{},pips:0,blocks:0,turns:0,rem:[],unresolved:0};m.n++;let pip=e.pipSum(out.hands[seat]);m.pips+=pip;m.rem.push(pip);m.turns+=out.turns;m.blocks+=+(out.outcome.kind==='block');m.unresolved+=+(out.outcome.kind==='unresolved');if(out.outcome.kind==='finish'&&out.outcome.playerIndex===seat){m.wins++;m.minus[out.outcome.minus]=(m.minus[out.outcome.minus]||0)+1}}}}for(const m of Object.values(rows)){m.rem.sort((a,b)=>a-b);m.median=(m.rem[Math.floor((m.n-1)/2)]+m.rem[Math.floor(m.n/2)])/2;delete m.rem}return {unique:seen.size,duplicates,rows}}
+console.log(experiment(require));
+```
