@@ -528,3 +528,196 @@ Reproduction from simulator directory:
 function experiment(req){const e=req('./engine'),r=req('./round-driver'),i=req('./initializer'),st=req('./strategy-runner');const rows={},seen=new Set();let duplicates=0;const policies=['min-hand-pips','fast-doubles','closed-branch-control'];for(let seed=61515000;seed<61515400;seed++){const deal=e.dealThreeByNine(seed),key=JSON.stringify(deal.hands.map(h=>h.map(e.tileKey).sort()).concat([deal.stock.map(e.tileKey)]));if(seen.has(key)){duplicates++;continue}seen.add(key);const s=i.initializeThreePlayerRoundFromDeal({...deal,previousWinnerIndex:seed%3});for(let seat=0;seat<3;seat++){const doubles=s.hands[seat].filter(t=>t[0]===t[1]).length;for(const mode of ['baseline','coverage']){const out=r.runRound(s,(o,t)=>{const p=t.currentPlayer,ctx={seed,turns:t.turns,player:p,state:t};if(p!==seat)return st.chooseBy(policies[(p-seat+3)%3]+'-orbit-v1',o,ctx);if(mode==='coverage'){const f=o.actions.filter(a=>a.type==='mixed-finish'||a.type==='double-sequence'&&a.tiles.length===o.hand.length);if(f.length)return f.sort((a,b)=>b.tiles.length-a.tiles.length)[0];const singles=o.actions.filter(a=>a.type==='single');if(singles.length&&o.hand.filter(x=>x[0]===x[1]).length>=2){const targets=new Set(o.hand.filter(x=>x[0]===x[1]).map(x=>x[0]));const score=a=>{const ends=e.SIDES.map(side=>side===a.side?a.to:t.branchState.branches[side].end);return 10*new Set(ends.filter(n=>targets.has(n))).size+ends.filter(n=>t.openingState.openedNumbers.has(n)).length};return singles.sort((a,b)=>score(b)-score(a)||st.orbitKey(a,t).localeCompare(st.orbitKey(b,t)))[0]}}return st.chooseBy('moderate-double-hold-orbit-v1',o,ctx)});const k=mode+'/'+doubles,m=rows[k]??={n:0,wins:0,minus:{},pips:0,blocks:0,turns:0,rem:[],unresolved:0};m.n++;let pip=e.pipSum(out.hands[seat]);m.pips+=pip;m.rem.push(pip);m.turns+=out.turns;m.blocks+=+(out.outcome.kind==='block');m.unresolved+=+(out.outcome.kind==='unresolved');if(out.outcome.kind==='finish'&&out.outcome.playerIndex===seat){m.wins++;m.minus[out.outcome.minus]=(m.minus[out.outcome.minus]||0)+1}}}}for(const m of Object.values(rows)){m.rem.sort((a,b)=>a-b);m.median=(m.rem[Math.floor((m.n-1)/2)]+m.rem[Math.floor(m.n/2)])/2;delete m.rem}return {unique:seen.size,duplicates,rows}}
 console.log(experiment(require));
 ```
+
+
+## 2026-12-16 06:47 Asia/Baku — independent coverage holdout
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, global-ever-open provisional. Reused preceding generalization runner verbatim except seed interval 61516000..61516399 (400 new deals, three focal seats, matched policies). Actual fetched modules executed in isolated V8 adapter. Source blobs {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c"}. No native gates, block allocation, loneZero, match ranking or regret; seats correlated within deal. No claim of physical-rule validity. Results (pips/turns sums):
+```json
+{
+  "unique": 400,
+  "duplicates": 0,
+  "rows": {
+    "baseline/3": {
+      "n": 282,
+      "wins": 133,
+      "minus": {
+        "0": 106,
+        "-10": 27
+      },
+      "pips": 958,
+      "blocks": 5,
+      "turns": 6986,
+      "unresolved": 0,
+      "median": 2
+    },
+    "coverage/3": {
+      "n": 282,
+      "wins": 185,
+      "minus": {
+        "0": 161,
+        "-10": 24
+      },
+      "pips": 770,
+      "blocks": 4,
+      "turns": 6797,
+      "unresolved": 0,
+      "median": 0
+    },
+    "baseline/2": {
+      "n": 426,
+      "wins": 132,
+      "minus": {
+        "0": 108,
+        "-10": 24
+      },
+      "pips": 1982,
+      "blocks": 4,
+      "turns": 10788,
+      "unresolved": 0,
+      "median": 3
+    },
+    "coverage/2": {
+      "n": 426,
+      "wins": 199,
+      "minus": {
+        "0": 184,
+        "-10": 13,
+        "-20": 2
+      },
+      "pips": 1976,
+      "blocks": 3,
+      "turns": 10702,
+      "unresolved": 0,
+      "median": 2
+    },
+    "baseline/1": {
+      "n": 317,
+      "wins": 48,
+      "minus": {
+        "0": 42,
+        "-10": 6
+      },
+      "pips": 2109,
+      "blocks": 3,
+      "turns": 8111,
+      "unresolved": 0,
+      "median": 5
+    },
+    "coverage/1": {
+      "n": 317,
+      "wins": 48,
+      "minus": {
+        "0": 42,
+        "-10": 6
+      },
+      "pips": 2109,
+      "blocks": 3,
+      "turns": 8111,
+      "unresolved": 0,
+      "median": 5
+    },
+    "baseline/4": {
+      "n": 81,
+      "wins": 56,
+      "minus": {
+        "0": 41,
+        "-10": 15
+      },
+      "pips": 128,
+      "blocks": 0,
+      "turns": 1880,
+      "unresolved": 0,
+      "median": 0
+    },
+    "coverage/4": {
+      "n": 81,
+      "wins": 60,
+      "minus": {
+        "0": 48,
+        "-10": 12
+      },
+      "pips": 112,
+      "blocks": 0,
+      "turns": 1848,
+      "unresolved": 0,
+      "median": 0
+    },
+    "baseline/0": {
+      "n": 82,
+      "wins": 9,
+      "minus": {
+        "0": 9
+      },
+      "pips": 699,
+      "blocks": 0,
+      "turns": 2078,
+      "unresolved": 0,
+      "median": 7
+    },
+    "coverage/0": {
+      "n": 82,
+      "wins": 9,
+      "minus": {
+        "0": 9
+      },
+      "pips": 699,
+      "blocks": 0,
+      "turns": 2078,
+      "unresolved": 0,
+      "median": 7
+    },
+    "baseline/5": {
+      "n": 11,
+      "wins": 10,
+      "minus": {
+        "0": 6,
+        "-10": 4
+      },
+      "pips": 2,
+      "blocks": 0,
+      "turns": 225,
+      "unresolved": 0,
+      "median": 0
+    },
+    "coverage/5": {
+      "n": 11,
+      "wins": 10,
+      "minus": {
+        "0": 3,
+        "-10": 7
+      },
+      "pips": 2,
+      "blocks": 0,
+      "turns": 201,
+      "unresolved": 0,
+      "median": 0
+    },
+    "baseline/6": {
+      "n": 1,
+      "wins": 1,
+      "minus": {
+        "-10": 1
+      },
+      "pips": 0,
+      "blocks": 0,
+      "turns": 19,
+      "unresolved": 0,
+      "median": 0
+    },
+    "coverage/6": {
+      "n": 1,
+      "wins": 1,
+      "minus": {
+        "-10": 1
+      },
+      "pips": 0,
+      "blocks": 0,
+      "turns": 19,
+      "unresolved": 0,
+      "median": 0
+    }
+  }
+}
+```
+Next: compare thresholds and extract concrete two-double positions; use paired deal-level uncertainty. Prior random cohort 400 deals separate; combined random coverage cohorts 800 attempted deals, 4800 attempted continuations; P01 6600 continuations and 12870 exact allocations separate. No live files or Actions changed.
