@@ -9986,3 +9986,24 @@ Per-deal test sums [seed, baseline global, baseline current, robust global, robu
 ```
 
 Next: replay observed prefix to reject impossible hidden allocations, then replicate on disjoint deals with larger train/test world counts and explicit opponent-minus penalty sensitivity. Persist standalone runner and native gate recovery remain pending. No live PWA or Actions changes.
+
+
+## 2026-12-20 10:45 Asia/Baku — P01 repertoire frequency ceiling
+
+Reference qosha-research-0.5.3 / qosa-1.0.0; exact combinatorial enumeration in isolated JS, not gameplay engine validation. P01 (PATTERNS.md) requires four doubles, a triangle through opening pip 1 and two other digits, and two 1-connectors to two of the four double digits. Relabel only the six digits other than 1; do not assume scoring symmetry (zero and pip values differ). This counts recognizable hand shapes, not successful finishes. For each of C(6,2)=15 unordered loop-digit pairs, the four remaining digits uniquely determine the doubles; choose C(4,2)=6 spoke pairs. Enumerated 90 variants, 90 distinct nine-tile hands. For a designated nonstarter under uniform accepted first-round deals, conditional on not holding 1-1, all C(27,9)=4,686,825 hands are equally likely by tile-label symmetry among non-1-1 tiles. Thus exact P01 shape or any relabeling occurs in 90/4,686,825 = 0.00192028% (about 1 in 52,076 nonstarter hands). Among hands with exactly four doubles excluding 1-1, denominator C(6,4)*C(21,5)=305,235; 90/305,235 = 0.0294855%. Opening placements and subsequent responses can only reduce opportunity frequency for this exact repertoire family; do not multiply by the earlier 3243/12870 certificate without modeling opening choice. No claim about other −40 patterns or starter hands. Practical finding: memorize P01 as a rare special case, prioritize broader two-double and defensive patterns rather than optimizing its exact nine-tile opening indefinitely.
+
+Reproduction (Node):
+```js
+const digits=[0,2,3,4,5,6], hands=new Set();
+const tile=(a,b)=>[a,b].sort((x,y)=>x-y).join("");
+for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){
+ const a=digits[i],b=digits[j],d=digits.filter(x=>x!==a&&x!==b);
+ for(let k=0;k<4;k++)for(let l=k+1;l<4;l++)
+ hands.add([...d.map(x=>tile(x,x)),tile(1,a),tile(a,b),tile(1,b),tile(1,d[k]),tile(1,d[l])].sort().join(","));
+}
+const C=(n,k)=>{let v=1;for(let i=1;i<=k;i++)v=v*(n-i+1)/i;return Math.round(v)};
+if(hands.size!==90)throw Error("shape count");
+console.log({unique:hands.size,den:C(27,9),conditionalFour:C(6,4)*C(21,5)});
+```
+
+New deals/rollouts/hidden-world samples: 0; 90 exact hand shapes, no seeds, no strategy comparison. No win/pip/length/block/minus/regret metrics measured. Prior 12,870 P01 snapshot allocations and 3,243 certificates remain separate; cumulative gameplay count unchanged, not independently reconciled here. High confidence in combinatorial count only; branch/block/loneZero remain provisional; native gates not run. Next: enumerate a broader two-double endgame shape using public ends and own remaining tiles, then compare candidate moves with pass-consistent hidden worlds; resume native validation when executable checkout is available. No live PWA or Actions changes.
