@@ -10007,3 +10007,20 @@ console.log({unique:hands.size,den:C(27,9),conditionalFour:C(6,4)*C(21,5)});
 ```
 
 New deals/rollouts/hidden-world samples: 0; 90 exact hand shapes, no seeds, no strategy comparison. No win/pip/length/block/minus/regret metrics measured. Prior 12,870 P01 snapshot allocations and 3,243 certificates remain separate; cumulative gameplay count unchanged, not independently reconciled here. High confidence in combinatorial count only; branch/block/loneZero remain provisional; native gates not run. Next: enumerate a broader two-double endgame shape using public ends and own remaining tiles, then compare candidate moves with pass-consistent hidden worlds; resume native validation when executable checkout is available. No live PWA or Actions changes.
+
+
+## 2026-12-20 21:51 Asia/Baku — two-lock inactive-branch invariant
+
+Reference qosha-research-0.5.3 / qosa-1.0.0; actual fetched dispatcher in isolated V8 CommonJS adapter. Fixed hand 1-5,2-2,5-5; exhaustive 7^4 labeled ends × 16 active masks × 3 opened sets (1; 0,1; 1,3,4,6). Own doubles unplayed; abstract geometry includes unreachable states, not a deal-frequency estimate. Independent predicate: an active 1 and an active 2 suffice; inactive 2 does not count, and existing 5 is unnecessary. Compare exact mixed-finish side set; execute every emitted mixed action and verify empty hand and −20. No seeds, new deals, hidden worlds, strategy rollouts, match or regret metrics. Native gates still pending; global branch semantics provisional. Source blobs engine: 82e5bd544a57683d5b4f7812beb2d4abf80da894; turn-kernel: 94657896e1f8e471ceb2e9a65d1842b6102dff18; turn-dispatcher: 55b0bcf3f1653c64b4e06bc95d7e917a480562a0.
+
+```json
+{"cases":115248,"expected":6090,"actual":6090,"mismatch":0,"finishChecks":13128,"byActive":{"0":{"cases":7203,"success":0},"1":{"cases":28812,"success":0},"2":{"cases":43218,"success":1764},"3":{"cases":28812,"success":3024},"4":{"cases":7203,"success":1302}}}
+```
+
+Reproduce from simulator directory:
+```js
+function experiment(e,d){let z={cases:0,expected:0,actual:0,mismatch:0,finishChecks:0,byActive:{}};const hand=[[1,5],[2,2],[5,5]];for(let k=0;k<2401;k++){let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);for(let mask=0;mask<16;mask++){let active=e.SIDES.filter((_,i)=>mask>>i&1);let b=e.createBranchState([1,1],active);e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);for(let opened of [[1],[0,1],[1,3,4,6]]){let o=e.createOpeningState(opened);let expected=e.SIDES.filter((s,i)=>active.includes(s)&&ends[i]===1&&ends.some((v,j)=>v===2&&active.includes(e.SIDES[j])));let actions=d.actionsForHand(b,o,hand).filter(a=>a.type==="mixed-finish");let actual=[...new Set(actions.map(a=>a.side))];z.cases++;z.expected+=+(expected.length>0);z.actual+=+(actual.length>0);if(expected.sort().join()!=actual.sort().join())z.mismatch++;let n=active.length;let q=z.byActive[n]??={cases:0,success:0};q.cases++;q.success+=+(actual.length>0);for(let a of actions){let t=d.applyTurn(b,o,hand,[],a);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error("finish");z.finishChecks++;}}}}return z}
+console.log(experiment(require('./engine'),require('./turn-dispatcher')));
+```
+
+Next: measure this predicate in reachable matched deal prefixes, then compare hold versus immediate finish with pass-consistent hidden worlds. No live files or Actions changed.
