@@ -811,3 +811,28 @@ Engine qosha-research-0.5.3 / qosa-1.0.0. Same runner [0552](simulator/p02-urgen
 ## 2026-12-17 14:50 Asia/Baku — P02 immediate finish defense
 
 [Runner and actual output](simulator/p02-urgent-20261217-1450.js). Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. 1000 new deals seeds 61550000..61550999. Exact enumeration of pass-consistent allocations for next-seat immediate finish risk, ties baseline; compare on matched 12 sampled worlds per position. No choice likelihood, native gates or block allocation. Results: `{"deals":1000,"eligible":1,"positions":1,"changed":0,"worlds":12,"attempts":12,"rejected":0,"rollouts":36,"arms":{"gain":{"n":12,"wins":1,"pips":49,"blocks":2,"turns":275,"unresolved":0,"risk":0,"minus":{"0":1}},"baseline":{"n":12,"wins":1,"pips":49,"blocks":2,"turns":275,"unresolved":0,"risk":0,"minus":{"0":1}},"safe":{"n":12,"wins":1,"pips":49,"blocks":2,"turns":275,"unresolved":0,"risk":0,"minus":{"0":1}}},"paired":[[61550267,12,1,0,49,0,1,0,49,0,1,0,49,0]]}`. P-series subtotal 20642. Small exploratory cohort; no reliable generalization. Next: broaden urgent positions independent of P02 and consider both opponents.
+
+
+## 2026-12-20 04:54 Asia/Baku — P01 certificate across branch models
+
+Independent abstract exhaustive checker (not native engine validation), reference qosha-research-0.5.3 / qosa-1.0.0. Same 12,870 seat-labeled snapshot allocations as P01, no seeds, no new deals or full-round rollouts. Compare fixed forward and reverse loops under global-ever-open, current-all, one-side-first and one-side-last, with persistent per-side unlocks as in branch-current-full-round.js and branch-side-full-round.js. Reject any opponent ordinary legal move or multiple legal tiles; only forced pass or 0-0/6-6 allowed. Fixed first legal matching side. Final four distinct ends certify mixed −40; no block allocation or loneZero. Global forward reproduces prior 3243 certificate. Counts are lower bounds under uniform snapshot prior, not calibrated probabilities; either direction is an oracle union, not an observable policy. No match win, pips, median, round length or regret measured. 102960 certificate evaluations, repeated allocations, not additive independent simulations. Native gates remain pending. Next: cross-check reverse and alternative model certificates with actual dispatcher/branch adapters, then evaluate rejected worlds with fixed public adaptive policies. No live files or Actions changed.
+
+```json
+{"n":12870,"models":{"global":{"forward":3243,"reverse":3243,"both":3243,"either":3243},"current":{"forward":3243,"reverse":3243,"both":3243,"either":3243},"first":{"forward":3243,"reverse":3243,"both":3243,"either":3243},"last":{"forward":3243,"reverse":3243,"both":3243,"either":3243}},"robustForward":3243,"robustReverse":3243,"robustBoth":3243,"robustEither":3243}
+```
+
+Reproduction (Node):
+```js
+function experiment(){
+const own=["22","33","44","55","01","06","16","12","13"],played=["11","14","15"],pool=[];
+for(let a=0;a<=6;a++)for(let b=a;b<=6;b++){let t=""+a+b;if(!own.includes(t)&&!played.includes(t))pool.push(t)}
+const models=["global","current","first","last"],plans=[[[1,0],[0,6],[6,1],[1,2],[1,3]],[[1,6],[6,0],[0,1],[1,2],[1,3]]];
+function cert(h,model,plan){let hands=[h.slice(),pool.filter(t=>!h.includes(t))],ends=[4,5,1,1],used=new Set([1]),open=ends.map(()=>new Set([1]));
+for(let k=0;k<plan.length;k++){let [from,to]=plan[k],i=ends.findIndex((x,j)=>x===from&&(model==="global"?used.has(x):open[j].has(x)));if(i<0)return false;ends[i]=to;if(k===4)return ends.slice().sort().join("")==="2345";
+for(let p=0;p<2;p++){let legal=hands[p].filter(t=>t[0]===t[1]?ends.includes(+t[0])&&!used.has(+t[0]):ends.some((x,j)=>(model==="global"?used.has(x):open[j].has(x))&&t.includes(""+x)));
+if(legal.length>1||legal.some(t=>t!=="00"&&t!=="66"))return false;
+if(legal.length){let v=+legal[0][0],s=ends.map((x,j)=>x===v?j:-1).filter(j=>j>=0);used.add(v);if(model==="first")s=s.slice(0,1);if(model==="last")s=s.slice(-1);for(let j of s)open[j].add(v);hands[p]=hands[p].filter(t=>t!==legal[0]);}}}return false}
+let z={n:0,models:Object.fromEntries(models.map(m=>[m,{forward:0,reverse:0,both:0,either:0}])),robustForward:0,robustReverse:0,robustBoth:0,robustEither:0};
+function rec(i,h){if(h.length===8){z.n++;let a=[],b=[];for(let m of models){let x=cert(h,m,plans[0]),y=cert(h,m,plans[1]);a.push(x);b.push(y);let q=z.models[m];q.forward+=+x;q.reverse+=+y;q.both+=+(x&&y);q.either+=+(x||y)}let x=a.every(Boolean),y=b.every(Boolean);z.robustForward+=+x;z.robustReverse+=+y;z.robustBoth+=+(x&&y);z.robustEither+=+(x||y);return}for(let j=i;j<=pool.length-(8-h.length);j++)rec(j+1,[...h,pool[j]])}rec(0,[]);return z}
+console.log(experiment());
+```
