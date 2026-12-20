@@ -1,0 +1,13 @@
+'use strict';
+// 2026-12-21 01:48 Asia/Baku; engine 0.5.3 / qosa-1.0.0. Uniform legal exploration, later-round initializer, global opening provisional. Native gates not run. No block scoring or hidden-world inference. Independent seed cohort; positions correlated within deals.
+function census(e,d,rd,init){
+let z={deals:0,positions:0,threeTile:0,twoDoubles:0,connector:0,ready:0,readyDeals:0,exact:0,checks:0,finishes:0,blocks:0,examples:[]};
+for(let seed=62101000;seed<62103000;seed++){let s=init.initializeThreePlayerRound({seed,previousWinnerIndex:seed%3}),rng=e.mixSeed32(seed^12345)||1,hit=false;z.deals++;
+while(!s.outcome&&s.turns<200){z.positions++;let h=s.hands[s.currentPlayer],b=s.branchState,o=s.openingState;
+if(h.length===3){z.threeTile++;let ds=h.filter(t=>t[0]===t[1]).map(t=>t[0]),t=h.find(t=>t[0]!==t[1]);if(ds.length===2){z.twoDoubles++;if(t.filter(n=>ds.includes(n)).length===1){z.connector++;let to=t.find(n=>ds.includes(n)),from=t.find(n=>n!==to),other=ds.find(n=>n!==to);let active=e.SIDES.filter(k=>b.branches[k].active).map(k=>b.branches[k].end);let expected=active.includes(from)&&o.openedNumbers.has(from)&&active.includes(other)&&ds.every(n=>!o.openedNumbers.has(n));let actions=d.mixedFinishActions(b,o,h);z.checks++;if(expected!==!!actions.length)throw Error("predicate");if(expected){z.ready++;hit=true;if(z.examples.length<5)z.examples.push({seed,turn:s.turns,hand:h,active,opened:[...o.openedNumbers]});for(let a of actions){let n=rd.stepRound(s,()=>a);if(n.outcome?.minus!==-20)throw Error("minus");z.checks++;}if(h.map(t=>t.join("")).sort().join(",")==="15,22,55")z.exact++;}}}}
+rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;let u=(rng>>>0)/4294967296;s=rd.stepRound(s,x=>x.actions[Math.floor(u*x.actions.length)]);}
+if(!s.outcome)throw Error("limit");z.readyDeals+=+hit;z[s.outcome.kind==="finish"?"finishes":"blocks"]++;}
+return z}
+console.log(JSON.stringify(census(require('./engine'),require('./turn-dispatcher'),require('./round-driver'),require('./initializer'))));
+// Actual V8 adapter result: {"deals":2000,"positions":47224,"threeTile":5964,"twoDoubles":16,"connector":12,"ready":3,"readyDeals":3,"exact":0,"checks":18,"finishes":1905,"blocks":95,"examples":[{"seed":62101331,"turn":15,"hand":[[6,6],[4,4],[3,4]],"active":[6,4,3,6],"opened":[1,2,0,3,5]},{"seed":62102679,"turn":18,"hand":[[6,6],[3,3],[1,6]],"active":[6,3,3,1],"opened":[1,0,4,5,2]},{"seed":62102894,"turn":18,"hand":[[2,2],[3,6],[6,6]],"active":[3,2,2,2],"opened":[1,4,0,5,3]}]}
+// Next: compare preserving connector+two doubles versus spending one on matched pass-consistent worlds; do not treat census as strategy success probability.
