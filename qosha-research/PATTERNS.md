@@ -836,3 +836,29 @@ let z={n:0,models:Object.fromEntries(models.map(m=>[m,{forward:0,reverse:0,both:
 function rec(i,h){if(h.length===8){z.n++;let a=[],b=[];for(let m of models){let x=cert(h,m,plans[0]),y=cert(h,m,plans[1]);a.push(x);b.push(y);let q=z.models[m];q.forward+=+x;q.reverse+=+y;q.both+=+(x&&y);q.either+=+(x||y)}let x=a.every(Boolean),y=b.every(Boolean);z.robustForward+=+x;z.robustReverse+=+y;z.robustBoth+=+(x&&y);z.robustEither+=+(x||y);return}for(let j=i;j<=pool.length-(8-h.length);j++)rec(j+1,[...h,pool[j]])}rec(0,[]);return z}
 console.log(experiment());
 ```
+
+
+## 2026-12-21 19:49 Asia/Baku — «Три замка»: проверка неактивных ветвей
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, 3×9, provisional global-ever-open. Рука 1-2,2-2,4-4,5-5; открытые числа 1,3. Если активные концы содержат 1,4,5, поставить 1-2 на единицу и сразу закрыть три дубля (−30). Четвёртая ветвь не обязательна. Неактивные концы не считаются. Если условие не выполнено, этот конкретный финиш недоступен; не следует считать подготовительный ход гарантией. Ответа соперника между камнями нет. При заданной геометрии вероятность 100% в текущей модели, независимо от скрытых рук; частота достижимых позиций неизвестна. Альтернативы: другие стороны с единицей эквивалентны для этого финиша; обычные нефинишные ходы не сравнивались.
+
+Actual fetched engine/turn-kernel/turn-dispatcher executed in isolated V8 CommonJS adapter. Exhaustive 7^4 ends × 16 active masks: 38,416 cases, 300 eligible, zero predicate discrepancies, 1,872 emitted mixed actions executed with empty hand and −30. Abstract geometry includes unreachable states. No seeds, new deals, hidden-world draws or strategy rollouts; cumulative gameplay scale unchanged and not reconciled. Win/pips/length/block/regret not measured. Native gates not run; block allocation and loneZero unresolved. Next: search reachable three-double positions and compare preparation moves under matched pass-consistent worlds. No live files or Actions modified.
+
+Reproduction from simulator directory:
+```js
+const e=require('./engine'),d=require('./turn-dispatcher');
+let z={cases:0,finish:0,mismatch:0,checks:0};
+for(let k=0;k<2401;k++){
+ let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);
+ for(let mask=0;mask<16;mask++){
+ let active=e.SIDES.filter((_,i)=>mask>>i&1),b=e.createBranchState([1,1],active);
+ e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);
+ let o=e.createOpeningState([1,3]),h=[[1,2],[2,2],[4,4],[5,5]];
+ let expected=e.SIDES.filter((s,i)=>active.includes(s)&&ends[i]===1&&[4,5].every(v=>ends.some((x,j)=>x===v&&active.includes(e.SIDES[j]))));
+ let a=d.actionsForHand(b,o,h).filter(x=>x.type==="mixed-finish");
+ z.cases++;z.finish+=+(a.length>0);
+ z.mismatch+=+(expected.sort().join()!=[...new Set(a.map(x=>x.side))].sort().join());
+ for(let x of a){let t=d.applyTurn(b,o,h,[],x);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-30)throw Error("finish");z.checks++}
+ }}
+console.log(z);
+```
