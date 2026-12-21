@@ -1,0 +1,14 @@
+# 2026-12-21 15:52 Asia/Baku — mixed finish ladder
+
+Engine qosha-research-0.5.3 / qosa-1.0.0. Actual fetched dispatcher in isolated V8 CommonJS adapter. Fixed hand 1-2 plus n doubles 2-2 through (n+1)-(n+1), n=2,3,4. All 7^4 labeled ends and 16 active masks; opened set {1}. Independent predicate: active 1 and active ends for every remaining double except 2; 1-2 creates the missing 2. Own doubles unplayed. Abstract geometry includes unreachable states. No seeds, new deals, hidden worlds or strategy rollouts; no win/pip/length/block/regret metrics. Native gates pending, branch semantics provisional. Prior P01 12870 allocations separate; no all-time deal count asserted.
+
+Actual output: `{"2":{"cases":38416,"success":2030,"mismatch":0,"finishChecks":4376,"byActive":[0,0,588,1008,434]},"3":{"cases":38416,"success":300,"mismatch":0,"finishChecks":1872,"byActive":[0,0,0,168,132]},"4":{"cases":38416,"success":24,"mismatch":0,"finishChecks":576,"byActive":[0,0,0,0,24]}}`
+
+Практический шаблон «Лестница замков»: если остался один обычный камень 1-2 и дубли 2-2,3-3,4-4 (или также 5-5), ищи активные концы 1,3,4 (и 5). Ставь 1-2 на единицу, затем закрывай все дубли одним ходом: −30 (или −40). Не требуется заранее открытая двойка; неактивные концы не считаются. Это условная гарантия на собственном ходу в данной модели, не вероятность достижения позиции. Для −40 все четыре ветви должны быть активны. Защита до хода: убрать единственный необходимый конец, если это легально; восстановление другим игроком возможно. Next: test reachable prefixes and alternative branch models, then pass-consistent preparation choices. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+function experiment(e,d){
+let out={};for(let n=2;n<=4;n++){let hand=[[1,2],...Array.from({length:n},(_,i)=>[i+2,i+2])],z=out[n]={cases:0,success:0,mismatch:0,finishChecks:0,byActive:[0,0,0,0,0]};for(let k=0;k<2401;k++){let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);for(let mask=0;mask<16;mask++){let active=e.SIDES.filter((_,i)=>mask>>i&1),b=e.createBranchState([1,1],active);e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);let o=e.createOpeningState([1]);let expected=active.filter(s=>{let i=e.SIDES.indexOf(s);if(ends[i]!==1)return false;return hand.slice(2).every(t=>active.some(a=>ends[e.SIDES.indexOf(a)]===t[0]));});let actions=d.actionsForHand(b,o,hand).filter(a=>a.type==="mixed-finish"),actual=[...new Set(actions.map(a=>a.side))];z.cases++;z.success+=+(actual.length>0);z.byActive[active.length]+=+(actual.length>0);if(expected.sort().join()!=actual.sort().join())z.mismatch++;for(let a of actions){let t=d.applyTurn(b,o,hand,[],a);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-10*n)throw Error("finish");z.finishChecks++;}}}}return out}
+console.log(experiment(require('./engine'),require('./turn-dispatcher')));
+```
