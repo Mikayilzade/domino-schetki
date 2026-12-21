@@ -1,0 +1,11 @@
+# 2026-12-21 04:53 Asia/Baku — generalized mixed finish oracle
+
+Engine qosha-research-0.5.3 / qosa-1.0.0. Actual fetched modules in V8 adapter, native gates not run. Exhaustive abstract four-active-end geometries, 1–4 own doubles excluding 1-1, one non-double, all other numbers assumed opened. Some states unreachable; no frequency inference. Independent predicate: legal ordinary placement must leave every own double number on an active end. Compare side sets and execute first finish. No deals, seeds, hidden worlds, strategy rollouts or match metrics; cumulative gameplay unchanged. Branch semantics provisional; block/loneZero unused. Next: use predicate in reachable prefixes and pass-conditioned opponent allocations. No live files or Actions changed.
+
+Results: `{"cases":2427411,"finishes":248880,"errors":0,"byK":{"1":{"cases":302526,"finishes":106020},"2":{"cases":720300,"finishes":101100},"3":{"cases":864360,"finishes":37440},"4":{"cases":540225,"finishes":4320}}}`
+
+Reproduce from simulator directory:
+```js
+function experiment(e,d){let z={cases:0,finishes:0,errors:0,byK:{}};for(let k=1;k<=4;k++){let q=z.byK[k]={cases:0,finishes:0};for(let mask=0;mask<128;mask++){let ds=Array.from({length:7},(_,i)=>i).filter(i=>mask>>i&1);if(ds.length!==k||ds.includes(1))continue;for(let a=0;a<7;a++)for(let b=a+1;b<7;b++){if(![a,b].some(x=>!ds.includes(x)))continue;let hand=[[a,b],...ds.map(x=>[x,x])],opened=Array.from({length:7},(_,i)=>i).filter(i=>!ds.includes(i));let o=e.createOpeningState(opened);for(let v=0;v<2401;v++){let ends=Array.from({length:4},(_,i)=>Math.floor(v/7**i)%7);let br=e.createBranchState([1,1]);e.SIDES.forEach((s,i)=>br.branches[s].end=ends[i]);let expected=e.SIDES.filter((s,i)=>opened.includes(ends[i])&&[a,b].includes(ends[i])&&ds.every(x=>ends.map((y,j)=>i===j?(y===a?b:a):y).includes(x)));let acts=d.mixedFinishActions(br,o,hand);let actual=[...new Set(acts.map(x=>x.side))];q.cases++;z.cases++;if(expected.sort().join()!==actual.sort().join())z.errors++;if(actual.length){q.finishes++;z.finishes++;let t=d.applyTurn(br,o,hand,[],acts[0]);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-10*k)z.errors++}}}}}return z}
+console.log(experiment(require('./engine'),require('./turn-dispatcher')));
+```
