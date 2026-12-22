@@ -862,3 +862,30 @@ for(let k=0;k<2401;k++){
  }}
 console.log(z);
 ```
+
+
+## 2026-12-22 15:46 Asia/Baku — P01 actual adapter certificate replay
+
+Engine 0.5.3 / qosa-1.0.0, 3×9, same P01 snapshot and exhaustive seat-labelled allocations, no seeds. Actual fetched dispatcher and current/side adapters in V8 CommonJS loader; policy injection only for fixed legal action. Strict certificate rejects opponent ordinary moves or multiple legal actions. Both loop directions, four provisional opening models. Results: `{"worlds":12870,"checks":102960,"counts":{"global":[3243,3243],"current":[3243,3243],"first":[3243,3243],"last":[3243,3243]},"disagree":0}`. No new deals or full strategy rollouts; certificate evaluations reuse the same allocations, not additive independent samples. Uniform snapshot prior, not choice-conditioned; no block scoring, native gates, win/pips/length/regret metrics. Next: compare rescue policies on rejected allocations across models. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+function experiment(req){
+const e=req('./engine'),d=req('./turn-dispatcher'),r=req('./round-driver'),st=req('./strategy-runner'),l=req('./branch-side-full-round'),c=req('./branch-current-full-round');
+const own=[[2,2],[3,3],[4,4],[5,5],[0,1],[0,6],[1,6],[1,2],[1,3]],pool=e.createDoubleSixDeck().filter(t=>!own.some(x=>e.tileKey(x)===e.tileKey(t))&&!['1-1','1-4','1-5'].includes(e.tileKey(t)));
+const models=['global','current','first','last'],plans=[['0-1','0-6','1-6','1-2','1-3'],['1-6','0-6','0-1','1-2','1-3']];
+let z={worlds:0,checks:0,counts:Object.fromEntries(models.map(m=>[m,[0,0]])),disagree:0};
+const original=st.chooseBy;let selected;
+st.chooseBy=(name,opts,ctx)=>selected(opts);
+function cert(h,model,plan){let b=e.createBranchState([1,1]);b.branches.up.end=4;b.branches.left.end=5;let s={branchState:b,openingState:e.createOpeningState([1]),hands:[own,h,pool.filter(t=>!h.includes(t))],stock:[],currentPlayer:0,consecutivePasses:0,turns:0};if(model!=='global')s=model==='current'?c.currentInit(s):l.localInit(s);
+let k=0;
+while(!s.outcome&&s.turns<16){let p=s.currentPlayer,hand=s.hands[p],a=model==='global'?d.actionsForHand(s.branchState,s.openingState,hand):model==='current'?c.actions(s,hand):l.localActions(s,hand,model);
+let x;if(p===0){x=a.find(t=>t.tile&&e.tileKey(t.tile)===plan[k]);if(!x)return false;k++;}else{if(a.length>1||a.some(t=>t.type!=='double-sequence'||t.tiles.length!==1||![0,6].includes(t.tiles[0][0])))return false;x=a[0];}
+selected=opts=>opts.actions.find(t=>t.type===x.type&&t.side===x.side&&JSON.stringify(t.numbers)===JSON.stringify(x.numbers)&&JSON.stringify(t.tile)===JSON.stringify(x.tile));
+if(model==='global')s=r.stepRound(s,selected);else if(model==='current')c.currentStep(s,'fast-doubles',{});else l.localStep(s,'fast-doubles',model,{});
+}return s.outcome?.kind==='finish'&&s.outcome.playerIndex===0&&s.outcome.minus===-40;}
+function walk(i,h){if(h.length===8){z.worlds++;let a=[];for(let m of models)for(let j=0;j<2;j++){let v=cert(h,m,plans[j]);z.counts[m][j]+=+v;z.checks++;a.push(v)}z.disagree+=+a.some(v=>v!==a[0]);return;}for(let j=i;j<=pool.length-8+h.length;j++)walk(j+1,[...h,pool[j]])}
+try{walk(0,[])}finally{st.chooseBy=original}return z;
+}
+console.log(experiment(require));
+```
