@@ -10106,3 +10106,10 @@ for(let m of models)z.rows[m]={base:{wins:0,blocks:0,pips:0,turns:0,minus:{},rem
 const allocations=[];function walk(i,h){if(h.length===8){allocations.push([...h,...pool.filter(t=>!h.includes(t))]);return}for(let j=i;j<=pool.length-8+h.length;j++)walk(j+1,[...h,pool[j]])}walk(0,[]);return experiment();
 
 ```
+
+
+## 2026-12-23 02:51 Asia/Baku — P01 systematic alternate opponent check
+
+Engine 0.5.3 / qosa-1.0.0; fetched modules in V8 adapter. Every 13th lexicographic allocation from previous exhaustive experiment (index 0,13,...), policy seed 62322000+index; opponent min-hand-pips instead of closed-branch-control; otherwise identical previous runner. Three provisional models, paired baseline/rescue. No new full deals, no native gates, blocks unscored, uniform snapshot not choice-conditioned. Results: `{"worlds":990,"rows":{"current":{"base":{"wins":371,"blocks":619,"pips":6670,"turns":17563,"minus":{"0":90,"-40":240,"-10":41},"median":7},"rescue":{"wins":388,"blocks":602,"pips":5179,"turns":18424,"minus":{"0":104,"-40":240,"-10":44},"median":6},"gain":81,"loss":64},"first":{"base":{"wins":279,"blocks":711,"pips":11108,"turns":14480,"minus":{"0":4,"-40":240,"-10":35},"median":13},"rescue":{"wins":370,"blocks":620,"pips":7509,"turns":16758,"minus":{"0":95,"-40":240,"-10":35},"median":6},"gain":95,"loss":4},"last":{"base":{"wins":287,"blocks":703,"pips":10967,"turns":14764,"minus":{"0":12,"-40":240,"-10":35},"median":13},"rescue":{"wins":378,"blocks":612,"pips":7227,"turns":17131,"minus":{"0":103,"-40":240,"-10":35},"median":6},"gain":98,"loss":7}}}`. 5940 continuations. Systematic subset, not independent random sample; cumulative historical count unreconciled. Next: exact full enumeration with alternative opponents and pass-conditioned rescue. No live files or Actions changed.
+
+Reproduction: previous 23:53 runner with opponent min-hand-pips, seed 62322000+idx, and loop increment idx+=13.
