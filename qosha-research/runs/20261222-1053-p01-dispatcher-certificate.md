@@ -1,0 +1,14 @@
+# 2026-12-22 10:53 Asia/Baku — P01 actual dispatcher certificate replay
+
+Engine qosha-research-0.5.3 / recovered qosa-1.0.0. Actual GitHub modules in isolated V8 CommonJS adapter, blobs {"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0"}. Exhaustive seat-labeled allocations at fixed public snapshot, 8+8 hidden tiles, stock empty. No seed (exact enumeration), no new deals or full-round strategy rollouts. Fixed forward/reverse loop, reject opponent deviations except forced pass or unique 0-0/6-6. Result: {"allocations":12870,"forward":3243,"reverse":3243,"both":3243,"either":3243}. Compare abstract certificate 3243/12870 in PATTERNS.md (Dec 20). Lower bound under uniform snapshot prior, not calibrated real-game probability; no opening choice likelihood. Global-ever-open provisional, native gates not executed, block scoring/loneZero unresolved. No win/pips/median/length/block/regret measured. Historical 180000 separate; cumulative gameplay unchanged and unreconciled. Next: evaluate rejected worlds with fixed public adaptive policies, compare alternative opening allocations. No PWA or Actions changed.
+
+Reproduce from simulator directory:
+```js
+function experiment(require){
+const e=require('./engine'),d=require('./turn-dispatcher');
+const own=[[2,2],[3,3],[4,4],[5,5],[0,1],[0,6],[1,6],[1,2],[1,3]], played=[[1,1],[1,4],[1,5]], known=new Set([...own,...played].map(e.tileKey)),pool=e.createDoubleSixDeck().filter(t=>!known.has(e.tileKey(t)));
+const plans=[[[1,0],[0,6],[6,1],[1,2],[1,3]],[[1,6],[6,0],[0,1],[1,2],[1,3]]];
+function cert(h,plan){let hands=[own.slice(),h.slice(),pool.filter(t=>!h.includes(t))],b=e.createBranchState([1,1],e.SIDES),o=e.createOpeningState([1]);e.SIDES.forEach((s,i)=>b.branches[s].end=[4,5,1,1][i]);for(let k=0;k<5;k++){let [from,to]=plan[k],a=d.actionsForHand(b,o,hands[0]).find(x=>x.from===from&&x.to===to&&(k===4?x.type==='mixed-finish':x.type==='single'));if(!a)return false;let r=d.applyTurn(b,o,hands[0],[],a);b=r.branchState;o=r.openingState;hands[0]=r.hand;if(k===4)return r.hand.length===0&&e.finishMinus(r.finishDoubles)===-40;for(let p=1;p<3;p++){let opts=d.actionsForHand(b,o,hands[p]);if(opts.length&&!(opts.length===1&&opts[0].type==='double-sequence'&&opts[0].tiles.length===1&&[0,6].includes(opts[0].tiles[0][0])))return false;let t=d.applyTurn(b,o,hands[p],[],opts[0]||null);b=t.branchState;o=t.openingState;hands[p]=t.hand;if(!t.hand.length)return false;}}return false}
+let z={allocations:0,forward:0,reverse:0,both:0,either:0};function rec(i,h){if(h.length===8){z.allocations++;let x=cert(h,plans[0]),y=cert(h,plans[1]);z.forward+=+x;z.reverse+=+y;z.both+=+(x&&y);z.either+=+(x||y);return}for(let j=i;j<=pool.length-(8-h.length);j++)rec(j+1,[...h,pool[j]])}rec(0,[]);return z}
+console.log(experiment(require));
+```
