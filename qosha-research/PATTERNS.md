@@ -914,3 +914,19 @@ Reproduce (Node):
 function experiment(){const vals=[0,2,3,4,5,6],hands=new Set();for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){let x=vals[i],y=vals[j],d=vals.filter(v=>v!==x&&v!==y);for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){let k=(u,v)=>[u,v].sort((a,b)=>a-b).join("");let h=[...d.map(v=>k(v,v)),k(1,x),k(1,y),k(x,y),k(1,d[a]),k(1,d[b])].sort().join(",");hands.add(h)}}let choose=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r)};return {shapes:hands.size,total:choose(27,9),probability:hands.size/choose(27,9),fixed:1/choose(27,9)}}
 console.log(experiment());
 ```
+
+
+## 2026-12-23 23:50 Asia/Baku — кандидат «Два ключа к единице» (не проверен в игре)
+
+Reference engine 0.5.3 / qosa-1.0.0, 3×9. Exact initial-hand shape census, independent of branch model. Among uniformly dealt nine-tile hands excluding 1-1, count complete pairs {1-x,x-x}, x in {0,2,3,4,5,6}. Six disjoint pairs and 15 other tiles. Counts for 0..4 complete pairs: 2281045,1953390,426645,25460,285; total 4686825. At least one: 2405780 (51.33%); at least two: 452390 (9.65%). This is a much broader candidate filter than P01's 90 hands, not a probability of minus or a policy advantage. Candidate tactic: retain x-x and y-y with 1-x and 1-y; if two playable 1 ends survive, convert them to x and y, aiming to finish with both doubles. Opponents may consume the 1 ends, and branch opening or intervening plays can invalidate the plan; abandon if the required ends cannot be preserved. For a mixed finish, all other tiles must already be gone and both doubles must be legally playable after the last connector. No claim of forced finish from initial hand. Compare against early-double disposal on matched accepted deals, stratifying by starter and actual playable ends; report conditional minus and remainder, not just frequency of the shape.
+
+Reproduce (Node, exhaustive combinatorial partition, no seed):
+```js
+const C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r)};
+let counts=Array(7).fill(0);
+for(let p=0;p<=6;p++)for(let s=0;s<=6-p;s++)
+ counts[p]+=C(6,p)*C(6-p,s)*2**s*C(15,9-2*p-s);
+if(counts.reduce((a,b)=>a+b)!==C(27,9))throw Error("partition");
+console.log(counts);
+```
+New full deals/rollouts 0; 4,686,825 hands counted analytically, not simulated. No win/pips/length/block/regret measurements; cumulative gameplay unchanged, historical 180,000 separate and all-time count unreconciled. Native gates not executed. No live files or Actions changed. Next: matched seeded full-round test of two-key retention versus baseline, after validation; in the interim test exact late-position public finish feasibility.
