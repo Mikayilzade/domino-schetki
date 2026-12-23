@@ -10124,3 +10124,27 @@ Reproduce standalone Node:
 function experiment(){const own=["22","33","44","55","01","06","16","12","13"],pool=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++){let t=""+a+b;if(!own.includes(t)&&!["11","14","15"].includes(t))pool.push(t)}let out={};for(let [x,y] of [[0,6],[6,0]]){let q=out[x]={worlds:0,passDouble:0,doublePass:0,other:0};let connectors=pool.filter(t=>t.includes(""+x)&&t!==`${x}${x}`);function walk(i,h){if(h.length===8){if(!h.includes(`${x}${x}`)||!connectors.every(t=>h.includes(t)))return;q.worlds++;if(!h.includes(`${y}${y}`))q.passDouble++;else q.other++;return}for(let j=i;j<=pool.length-8+h.length;j++)walk(j+1,[...h,pool[j]])}walk(0,[])}return out}
 console.log(experiment());
 ```
+
+
+## 2026-12-24 00:48 Asia/Baku — «Два ключа»: точный финиш −20
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, provisional global-ever-open. Public late-position certificate: hand exactly 1-3,3-3,5-5, opened number 1, distinct active ends 1 and 5. Play 1-3 on 1, then both doubles in the same mixed-finish action. No opponent response between tiles. If 5 is absent or inactive, abandon this immediate finish; do not confuse preparation with guarantee. Equivalent 1 sides tested. No alternative nonfinishing policy compared. Actual fetched engine/dispatcher/kernel executed in V8 CommonJS adapter: 38,416 geometries/masks, 2,030 eligible, 4,376 mixed actions executed, zero predicate mismatches. Conditional success 100% in eligible geometry under this model, not initial-hand success probability; geometries include unreachable states. No seeds (exhaustive), new deals, full rollouts, win/pips/length/block/regret metrics. Native gates pending, cumulative gameplay unchanged/unreconciled. Next: collect reachable positions with two keys and compare retaining versus disposing doubles on matched seeded deals after validation. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+const e=require('./engine'),d=require('./turn-dispatcher');
+let z={cases:0,eligible:0,actions:0,mismatch:0};
+for(let k=0;k<2401;k++){
+ let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);
+ for(let mask=0;mask<16;mask++){
+ let active=e.SIDES.filter((_,i)=>mask>>i&1),b=e.createBranchState([1,1],active);
+ e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);
+ let o=e.createOpeningState([1]),h=[[1,3],[3,3],[5,5]];
+ let expected=e.SIDES.filter((s,i)=>active.includes(s)&&ends[i]===1&&ends.some((v,j)=>v===5&&active.includes(e.SIDES[j])));
+ let a=d.actionsForHand(b,o,h).filter(x=>x.type==="mixed-finish");
+ z.cases++;z.eligible+=+(a.length>0);
+ z.mismatch+=+(expected.sort().join()!=[...new Set(a.map(x=>x.side))].sort().join());
+ for(let x of a){let t=d.applyTurn(b,o,h,[],x);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error("finish");z.actions++}
+ }}
+console.log(z);
+```
