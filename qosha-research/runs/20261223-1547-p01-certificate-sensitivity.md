@@ -1,0 +1,11 @@
+# 2026-12-23 15:47 Asia/Baku — P01 certificate sensitivity
+
+Reference qosha-research-0.5.3 / qosa-1.0.0. Independent abstract checker, not native engine validation. Exhaustive 12870 labeled snapshot allocations, no seeds, no new full deals. Fixed forward loop; reject any opponent legal ordinary move or multiple legal tiles. Compare global-ever-open with exploratory per-side flags (placement resets flag to whether target number has ever opened; double opens first locked matching side). This hybrid local model is a sensitivity probe, not an authenticated rule. Counts: {"global":3243,"local":3243,"both":3243,"n":12870}. Global count should reproduce historical 3243. No win/pip/round/block/regret metrics or policy comparison; certificate only. Uniform snapshot, not choice-conditioned. Cumulative independent deal count unchanged. Next: test genuinely side-local semantics with actual dispatcher adapter and compare adaptive policy. No live files or Actions changed.
+
+Reproduce with Node:
+```js
+const own=["22","33","44","55","01","06","16","12","13"],pool=["00","02","03","04","05","23","24","25","26","34","35","36","45","46","56","66"];let counts={global:0,local:0,both:0,n:0};
+function check(h,local){let hands=[h.slice(),pool.filter(t=>!h.includes(t))],ends=[4,5,1,1],open=new Set([1]),flags=[false,false,true,true];for(let [tile,from,to] of [["01",1,0],["06",0,6],["16",6,1],["12",1,2],["13",1,3]]){let j=ends.findIndex((x,i)=>x===from&&(local?flags[i]:open.has(x)));if(j<0)return false;ends[j]=to;flags[j]=open.has(to);if(tile==="13")return ends.slice().sort().join("")==="2345";for(let p=0;p<2;p++){let legal=hands[p].filter(t=>t[0]===t[1]?ends.some((x,i)=>x===+t[0]&&!(local?flags[i]:open.has(x))):ends.some((x,i)=>(local?flags[i]:open.has(x))&&t.includes(""+x)));if(legal.length>1||legal.some(t=>!["00","66"].includes(t)))return false;if(legal.length){let x=+legal[0][0];open.add(x);let k=ends.findIndex((v,i)=>v===x&&!flags[i]);if(k>=0)flags[k]=true;hands[p]=hands[p].filter(t=>t!==legal[0])}}}return false}
+function rec(i,h){if(h.length===8){counts.n++;let a=check(h,false),b=check(h,true);counts.global+=+a;counts.local+=+b;counts.both+=+(a&&b);return}for(let j=i;j<=pool.length-8+h.length;j++)rec(j+1,[...h,pool[j]])}
+rec(0,[]);console.log(counts);
+```
