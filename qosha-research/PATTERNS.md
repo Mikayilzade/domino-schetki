@@ -889,3 +889,17 @@ try{walk(0,[])}finally{st.chooseBy=original}return z;
 }
 console.log(experiment(require));
 ```
+
+
+## 2026-12-23 09:50 Asia/Baku — P01 «Кто держит 6-6?»
+
+Independent exact abstract oracle, reference engine 0.5.3 / qosa-1.0.0, global-ever-open provisional, empty stock, forced legal play/pass. All 12,870 lexicographic snapshot allocations, no seeds or new deals. After our 0-1, all ones are exhausted; only 0-0 can open zero. If first opponent plays 0-0 and second passes, all four hidden zero connectors must be in first hand. If first passes and second plays 0-0, no further connector restriction follows. Count ownership of 6-6 and strict forced-loop certificates, not full policy wins. Uniform snapshot prior, not choice-conditioned; native gates not run, no block scoring, pips, length or regret. Results: `{"double-pass":{"n":165,"sixFirst":45,"zeroConnectorsFirst":165,"cert":120},"double-single":{"n":6270,"sixFirst":2958,"zeroConnectorsFirst":0,"cert":0},"pass-double":{"n":6435,"sixFirst":3432,"zeroConnectorsFirst":330,"cert":3123}}`. Practical implication: first opponent's 0-0 followed by pass gives exact connector information, but does not alone guarantee minus. Next: use this posterior to compare candidate continuations in actual dispatcher on matched allocations. No new full simulations; cumulative historical count unreconciled. No live files or Actions changed.
+
+Reproduce (Node):
+```js
+function experiment(){
+const own=["22","33","44","55","01","06","16","12","13"],played=["11","14","15"],pool=[];
+for(let a=0;a<=6;a++)for(let b=a;b<=6;b++){let t=""+a+b;if(!own.includes(t)&&!played.includes(t))pool.push(t)}
+let rows={};function walk(i,h){if(h.length===8){let a=new Set(h),first=a.has("00"),secondPass=first&&["02","03","04","05"].every(t=>a.has(t));let key=!first?"pass-double":secondPass?"double-pass":"double-single";let q=rows[key]??={n:0,sixFirst:0,zeroConnectorsFirst:0,cert:0};q.n++;q.sixFirst+=+a.has("66");q.zeroConnectorsFirst+=+["02","03","04","05"].every(t=>a.has(t));let hands=[h.slice(),pool.filter(t=>!a.has(t))],ends=[4,5,1,1],opened=new Set([1]);for(let [from,to] of [[1,0],[0,6],[6,1],[1,2],[1,3]]){if(!opened.has(from)||!ends.includes(from))return;ends[ends.indexOf(from)]=to;if(to===3){q.cert+=+(ends.slice().sort().join("")==="2345");return}for(let p=0;p<2;p++){let legal=hands[p].filter(t=>t[0]===t[1]?ends.includes(+t[0])&&!opened.has(+t[0]):ends.some(v=>opened.has(v)&&t.includes(""+v)));if(legal.length>1||legal.some(t=>t!=="00"&&t!=="66"))return;if(legal.length){opened.add(+legal[0][0]);hands[p]=hands[p].filter(t=>t!==legal[0])}}}return}for(let j=i;j<=pool.length-8+h.length;j++)walk(j+1,[...h,pool[j]])}walk(0,[]);return rows}
+console.log(experiment());
+```
