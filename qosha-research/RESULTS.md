@@ -10205,3 +10205,14 @@ for(let k=0;k<2401;k++){
  }}
 console.log(z);
 ```
+
+
+## 2026-12-25 08:48 Asia/Baku — «Два ключа»: резервные концы
+
+Reference engine 0.5.3 / qosa-1.0.0. Actual dispatcher replay in isolated V8: hand 1-2,2-2,3-3; opened 1,4; 38,416 abstract geometries, 2,030 eligible, 4,376 mixed actions executed, all empty hand and −20. Independent endpoint census: {"eligible":2030,"oneMoveBreak":2024,"robust":6,"by":{"1,1":1728,"2,1":144,"1,2":144,"3,1":4,"2,2":6,"1,3":4}}. If both 1 and 3 occur twice on active ends, changing any single end cannot destroy the mixed finish geometry; otherwise removing the sole required end can break it. This is a geometric sensitivity test, NOT a legal opponent move or probability: 3 is locked while we own 3-3, and all four ends may not be reachable. In particular do not recommend attacking locked 3 with a non-double. No seeds (exhaustive), no new deals or strategy rollouts; no win/pips/length/block/regret metrics. Cumulative gameplay unchanged/unreconciled; native gates pending. Next: test reachable predecessor positions and legal opponent moves, distinguishing sole playable 1 from locked 3. No live files or Actions changed.
+
+Reproduce endpoint census (Node):
+```js
+function experiment(){let z={eligible:0,oneMoveBreak:0,robust:0,by:{}};for(let k=0;k<2401;k++){let a=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);for(let m=0;m<16;m++){let b=a.filter((_,i)=>m>>i&1),n=b.filter(x=>x===1).length,p=b.filter(x=>x===3).length;if(!n||!p)continue;z.eligible++;let key=n+","+p;z.by[key]=(z.by[key]||0)+1;if(n===1||p===1)z.oneMoveBreak++;else z.robust++}}return z}
+console.log(experiment());
+```
