@@ -10179,3 +10179,29 @@ let z={deals:500,positions:0,actions:0,baselineWins:0,oracleWins:0,baselineMinus
 for(let seed=62500000;seed<62500500;seed++){let q=init.initializeThreePlayerRound({seed,isFirstRound:false,previousWinnerIndex:seed%3});if(q.kind!=="ready")continue;const choose=(o,t)=>s.chooseBy("min-hand-pips",o,{seed,state:t});while(!q.outcome){let p=q.currentPlayer,h=q.hands[p],a=d.actionsForHand(q.branchState,q.openingState,h);if(h.length===4&&h.filter(d.isDouble).length===2&&a.length>1){z.positions++;let rows=a.map(x=>{let t=r.runRound(r.stepRound(q,()=>x),choose);return {win:+(t.outcome.playerIndex===p),minus:t.outcome.playerIndex===p?-t.outcome.minus:0,pips:e.pipSum(t.hands[p]),block:+(t.outcome.kind==="block")}});let b=rows[a.indexOf(choose({actions:a,hand:h},q))],best=rows.slice().sort((a,b)=>b.win-a.win||b.minus-a.minus||a.pips-b.pips)[0];z.actions+=rows.length;z.baselineWins+=b.win;z.oracleWins+=best.win;z.baselineMinus+=b.minus;z.oracleMinus+=best.minus;z.baselinePips+=b.pips;z.oraclePips+=best.pips;z.blocks+=b.block;break}q=r.stepRound(q,choose)}}
 console.log(z);
 ```
+
+
+## 2026-12-25 07:46 Asia/Baku — «Два ключа»: точный финиш −20
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, 3×9, provisional global-ever-open. Actual fetched engine, turn-kernel and dispatcher executed in isolated V8 CommonJS loader. Hand 1-2,2-2,3-3; opened numbers {1}. If active ends include 1 and 3, play 1-2 on the 1 and immediately finish with 2-2 and 3-3. Two active branches suffice; no opponent response between tiles. In this model, conditional on these public conditions, success is certain independently of hidden hands. If 3 is absent or inactive, abandon this immediate finish; preparation not guaranteed. Equivalent relabelings require distinct hub and double numbers and unopened double values. Alternative placements on active 1 ends equivalent for finish; early double disposal not compared.
+
+Exhaustive 7^4 ends × 16 active masks: 38416 cases, 2030 eligible (588 with two active branches, 1008 with three, 434 with four), zero predicate discrepancies, 4376 emitted mixed actions executed with empty hand and −20. Abstract geometry includes unreachable states; counts are not real-game frequencies. No seeds (exhaustive), new deals, hidden-world samples or strategy rollouts. Cumulative gameplay unchanged/unreconciled; historical 180000 separate. Native gates not run; block allocation/loneZero unresolved; no win/pips/length/block/regret comparison. Next: find reachable positions with two doubles and one connector, compare preceding preparation moves on matched pass-consistent worlds. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+const e=require('./engine'),d=require('./turn-dispatcher');
+let z={cases:0,eligible:0,mismatch:0,actions:0,byEnds:[0,0,0,0,0]};
+for(let k=0;k<2401;k++){
+ let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);
+ for(let mask=0;mask<16;mask++){
+ let active=e.SIDES.filter((s,i)=>mask>>i&1),b=e.createBranchState([1,1],active);
+ e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);
+ let o=e.createOpeningState([1]),h=[[1,2],[2,2],[3,3]];
+ let expected=e.SIDES.filter((s,i)=>active.includes(s)&&ends[i]===1&&ends.some((v,j)=>v===3&&active.includes(e.SIDES[j])));
+ let a=d.actionsForHand(b,o,h).filter(x=>x.type==="mixed-finish");
+ z.cases++;z.eligible+=+(expected.length>0);z.byEnds[active.length]+=+(expected.length>0);
+ z.mismatch+=+(expected.sort().join()!=[...new Set(a.map(x=>x.side))].sort().join());
+ for(let x of a){let t=d.applyTurn(b,o,h,[],x);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error("finish");z.actions++}
+ }}
+console.log(z);
+```
