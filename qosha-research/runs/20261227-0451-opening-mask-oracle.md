@@ -1,0 +1,12 @@
+# 2026-12-27 04:51 Asia/Baku — P02/P03 opening-mask oracle
+
+Engine 0.5.3 / qosa-1.0.0; actual dispatcher in isolated V8 adapter. All four sides active, center 1-1, all 7^4 ordered ends and 64 opening masks containing 1. Fixed hands 1-2 plus 2-2,5-5 or 2-2,4-4,5-5. Exhaustive, no seeds or opponent policies. Compare existence of mixed finish to independent predicate: none of held doubles already opened, and replacing some end 1 by 2 leaves every held double represented. Reverse orientation cannot work because 2 must be unopened. Results: [{"doubles":[2,5],"n":153664,"yes":6944,"bad":0,"valid":38416,"validYes":6944},{"doubles":[2,4,5],"n":153664,"yes":1056,"bad":0,"valid":19208,"validYes":1056}]. Masks with a held double already opened are deliberately impossible physical negative controls under unique deck/global-ever-open; valid counts exclude those, but remaining synthetic boards are not proven reachable. No probability estimate. No new deals, native gates or full-round metrics; historical totals unchanged. Practical implication: with 1-2,2-2,4-4,5-5, active ends 1,4,5 suffice for immediate -30 under current model. Next: generalize to inactive sides and all connector/double relationships, then test reachable prefixes. No live files or Actions changed.
+
+Source blobs: engine 82e5bd544a57683d5b4f7812beb2d4abf80da894; turn-kernel 94657896e1f8e471ceb2e9a65d1842b6102dff18; turn-dispatcher 55b0bcf3f1653c64b4e06bc95d7e917a480562a0.
+
+Reproduce from simulator directory:
+```js
+function experiment(e,d){let rows=[];for(const doubles of [[2,5],[2,4,5]]){let hand=[[1,2],...doubles.map(x=>[x,x])],n=0,yes=0,bad=0,valid=0,validYes=0;for(let code=0;code<2401;code++){let ends=Array.from({length:4},(_,i)=>Math.floor(code/7**i)%7);let b=e.createBranchState([1,1]);e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);for(let mask=0;mask<128;mask++){if(!(mask&2))continue;let opened=Array.from({length:7},(_,i)=>i).filter(i=>mask&(1<<i));let o=e.createOpeningState(opened);let actual=d.mixedFinishActions(b,o,hand).length>0;let expected=!doubles.some(x=>opened.includes(x))&&ends.some((x,i)=>x===1&&doubles.every(v=>ends.some((y,j)=>(i===j?2:y)===v))); // reverse impossible unless 2 open, incompatible with held 2-2
+n++;yes+=+actual;bad+=+(actual!==expected);if(!doubles.some(x=>opened.includes(x))){valid++;validYes+=+actual}}}rows.push({doubles,n,yes,bad,valid,validYes})}return rows}
+console.log(experiment(require('./engine'),require('./turn-dispatcher')));
+```
