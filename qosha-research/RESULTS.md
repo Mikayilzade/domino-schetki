@@ -10345,3 +10345,23 @@ function experiment(req){const e=req('./engine'),d=req('./turn-dispatcher'),r=re
 let cert=safe(t.branchState,t.openingState,pool,0),n=0,fail=0;function visit(b,o,hands,i){if(i===2)return d.mixedFinishActions(b,o,t.hand).length>0;let actions=d.actionsForHand(b,o,hands[i]);if(!actions.length)return visit(b,o,hands,i+1);return actions.every(a=>{let v=d.applyTurn(b,o,hands[i],[],a);return v.hand.length>0&&visit(v.branchState,v.openingState,hands,i+1)})}function walk(j,idx){if(idx.length===sizes[0]){n++;fail+=+!visit(t.branchState,t.openingState,[idx.map(k=>pool[k]),pool.filter((_,k)=>!idx.includes(k))],0);return}for(let k=j;k<=pool.length-sizes[0]+idx.length;k++)walk(k+1,[...idx,k])}walk(0,[]);z.worlds+=n;z.falsePositive+=+(cert&&fail>0);z.falseNegative+=+(!cert&&fail===0);z.rows.push([seed,e.tileKey(x.tile),x.side,n,fail,cert]);}if(hits)z.positions++;break;}}q=r.stepRound(q,(opts,state)=>st.chooseBy('min-hand-pips',opts,{seed,state}));}}return z}
 console.log(experiment(require));
 ```
+
+
+## 2026-12-27 13:49 Asia/Baku — P03 three-double preparation holdout
+
+Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open; six actual modules executed in isolated V8 adapter. 1000 fresh seeded prefixes 62631000..62631999, min-hand-pips. Five-tile hand with three doubles; test singles leaving an immediate mixed finish in the unchanged post-move board, then exhaustively enumerate labelled opponent allocations and all legal replies for one circuit. No pass-history filtering, no calibrated probabilities. Native gates not executed; full-round metrics not collected, cumulative historical total unreconciled. No live files or Actions changed. Next: broaden to preparatory moves that require opponent branch changes, and compare alternatives on matched allocations.
+
+```json
+{
+  "deals": 1000,
+  "positions": 0,
+  "rows": [],
+  "worlds": 0
+}
+```
+
+Reproduce from simulator directory:
+```js
+function experiment(req){const e=req('./engine'),d=req('./turn-dispatcher'),r=req('./round-driver'),st=req('./strategy-runner'),init=req('./initializer');let z={deals:1000,positions:0,rows:[],worlds:0};for(let seed=62631000;seed<62632000;seed++){let q=init.initializeThreePlayerRound({seed,previousWinnerIndex:seed%3});while(!q.outcome&&q.turns<100){let p=q.currentPlayer,h=q.hands[p],b=q.branchState,o=q.openingState;if(h.length===5&&h.filter(d.isDouble).length===3){let a=d.actionsForHand(b,o,h).filter(x=>x.type==='single');let sizes=[q.hands[(p+1)%3].length,q.hands[(p+2)%3].length],pool=[...q.hands[(p+1)%3],...q.hands[(p+2)%3]];let hits=0;for(let x of a){let t=d.applyTurn(b,o,h,[],x);if(!d.mixedFinishActions(t.branchState,t.openingState,t.hand).length)continue;hits++;let n=0,fail=0;function visit(b,o,hands,i){if(i===2)return d.mixedFinishActions(b,o,t.hand).length>0;let actions=d.actionsForHand(b,o,hands[i]);if(!actions.length)return visit(b,o,hands,i+1);return actions.every(a=>{let v=d.applyTurn(b,o,hands[i],[],a);return v.hand.length>0&&visit(v.branchState,v.openingState,hands,i+1)})}function walk(j,idx){if(idx.length===sizes[0]){n++;fail+=+!visit(t.branchState,t.openingState,[idx.map(k=>pool[k]),pool.filter((_,k)=>!idx.includes(k))],0);return}for(let k=j;k<=pool.length-sizes[0]+idx.length;k++)walk(k+1,[...idx,k])}walk(0,[]);z.worlds+=n;z.rows.push({seed,hand:h,ends:e.SIDES.map(s=>b.branches[s].end),opening:o,move:x,n,fail,sizes,pool});}if(hits){z.positions++;break;}}q=r.stepRound(q,(opts,state)=>st.chooseBy('min-hand-pips',opts,{seed,state}));}}return z}
+console.log(experiment(require));
+```
