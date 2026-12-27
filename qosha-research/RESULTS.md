@@ -10308,3 +10308,28 @@ Practical sufficient candidate: preserve a final connector source absent from th
 Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. Six fetched modules executed in isolated V8 CommonJS adapter. Reproduce 2026-12-26 15:50 exact allocation runner with seeds 62624000..62624499 inclusive, min-hand-pips, previousWinnerIndex=seed%3, skip nonempty stock. 500 fresh seeded prefixes, one prepared action (seed 62624098, 1-4 right), 70 labelled allocations, 70/70 survive all legal opponent replies. No pass-history filtering. Combined with 22:48 holdout: 1000 prefixes, 1078 candidate-world pairs, 448 forced; not independent samples or calibrated probabilities. Historical total unreconciled.
 
 Exploratory union-pool shortcut also accepted this action: merge remaining opponent hands into current opponent, enumerate dispatcher actions, reject any action removing at least that seat's original hand size, recurse after removal for second opponent, check focal mixed finish. **Not a sound general certificate yet:** union legal moves may suppress a real seat's pass or ordinary move due to mixed-finish priority; artificial empty hand and pass/block handling also need review. Exact allocation recursion, not shortcut, supports the 70/70 result. Next: implement explicit pass branches and subset-aware action generation, then compare shortcut against exact enumeration on disjoint seeds. No native gates, full-round metrics or strategy promotion; no live files or Actions changed.
+
+
+## 2026-12-27 09:55 Asia/Baku — P02 conservative two-reply certificate replay
+
+Reference engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. Actual fetched engine, kernel and dispatcher in isolated V8 adapter. Reconstructed four previously recorded public snapshots; opened numbers inferred as doubles absent from own hand and unseen pool (empty stock). Superset search allows pass unconditionally, every opened ordinary placement even when mixed finish suppresses it, and every double sequence even when full finish suppresses shorter ones. Removes used tiles from union pool; rejects any possible opponent terminal action by seat size, including connector plus enough available doubles. Thus false negatives possible; no opponent ownership or pass-history constraints used. Results [seed,tile,side,certificate,nodes]: `[[62622888,"2-4","up",true,3],[62622888,"0-5","right",false,4],[62622950,"2-5","right",false,4],[62622950,"1-3","left",true,6],[62622896,"0-5","down",true,15],[62620581,"0-1","left",false,4],[62620581,"0-1","right",false,4],[62620581,"0-6","up",true,9]]`. Replay only, zero fresh deals, no new hidden-world samples or full-round metrics; cumulative gameplay unchanged/unreconciled. Native gates not executed. Next: test on disjoint reachable seeded prefixes and compare with exact allocation recursion, including block/pass state. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+function experiment(e,d){
+const tile=s=>s.split("-").map(Number);
+const rows=[
+[62622888,"2-4,0-5,0-0,2-2",[4,0,5,2],"0-4,1-4,1-2,0-3,2-3,2-6,0-2,0-6",[3,5]],
+[62622950,"2-5,2-2,0-0,1-3",[2,3,5,0],"0-4,0-2,0-6,0-1,2-3,2-6,2-4,0-3",[4,4]],
+[62622896,"4-4,0-5,3-3,3-5",[2,3,4,0],"0-4,0-2,4-6,2-3,2-4,1-4,0-6,1-3,0-3,3-4",[5,5]],
+[62620581,"3-3,0-0,0-1,0-6",[6,1,1,3],"3-4,4-6,4-5,0-4,2-3,0-5,3-6,0-3,1-3,0-2",[7,3]]];
+let out=[];
+for(let [seed,hs,ends,ps,sizes] of rows){let h=hs.split(",").map(tile),pool=ps.split(",").map(tile),b=e.createBranchState([1,1]);e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);let o=e.createOpeningState([0,1,2,3,4,5,6].filter(v=>![...h,...pool].some(t=>t[0]===v&&t[1]===v)));
+for(let a of d.actionsForHand(b,o,h).filter(x=>x.type==="single")){let t=d.applyTurn(b,o,h,[],a);if(!d.mixedFinishActions(t.branchState,t.openingState,t.hand).length)continue;
+let nodes=0;function safe(b,o,pool,i){nodes++;if(i===2)return d.mixedFinishActions(b,o,t.hand).length>0;if(!safe(b,o,pool,i+1))return false;for(let p of d.openedSinglesForHand(b,o,pool).filter(x=>x.tile[0]!==x.tile[1])){if(sizes[i]===1)return false;let nb=e.applySinglePlacement(b,p);let remaining=pool.filter((_,j)=>j!==p.handIndex);if(!safe(nb,o,remaining,i+1))return false; // possible mixed finish with connector plus doubles
+let ds=e.candidateDoubleOpenings(nb,o,remaining);if(ds.length>=sizes[i]-1)return false;
+}for(let seq of e.enumerateDoubleOpeningSequences(b,o,pool)){if(seq.length>sizes[i])continue;if(seq.length===sizes[i])return false;let next=e.applyDoubleOpeningSequence(b,o,seq),keys=new Set(seq.map(x=>e.tileKey(x.tile)));if(!safe(next.branchState,next.openingState,pool.filter(x=>!keys.has(e.tileKey(x))),i+1))return false;}return true}
+out.push([seed,e.tileKey(a.tile),a.side,safe(t.branchState,t.openingState,pool,0),nodes]);}}
+return out}
+console.log(experiment(require('./engine'),require('./turn-dispatcher')));
+```
