@@ -930,3 +930,16 @@ if(counts.reduce((a,b)=>a+b)!==C(27,9))throw Error("partition");
 console.log(counts);
 ```
 New full deals/rollouts 0; 4,686,825 hands counted analytically, not simulated. No win/pips/length/block/regret measurements; cumulative gameplay unchanged, historical 180,000 separate and all-time count unreconciled. Native gates not executed. No live files or Actions changed. Next: matched seeded full-round test of two-key retention versus baseline, after validation; in the interim test exact late-position public finish feasibility.
+
+## 2026-12-29 23:46 Asia/Baku — «Два ключа»: обобщение на любое открытое число
+
+Engine 0.5.3 / recovered qosa-1.0.0, provisional global-ever-open. Actual fetched engine, turn-kernel and dispatcher executed in isolated V8. Рука: a-x, x-x, y-y, три разных числа, x и y не 1, оба дубля ещё не открыты. Если a открыто и имеются активные концы a и y, ставь a-x на a и сразу закрывай оба дубля: −20. Не требуется, чтобы a было единицей; неактивные концы не считаются. Если отсутствует один из двух нужных активных концов, этот конкретный финиш недоступен. Соперники не успевают ответить внутри хода. Альтернатива — обычный ход/дубль, если разрешён, но не этот немедленный −20. Exact abstract geometry test: 75 hand types × 4096 configurations (including inactive sides), 307200 cases, 44250 eligible, 101400 mixed actions applied, zero mismatches. Conditional success 100% in eligible model states, not frequency in real deals. Only x<y orientation tested; no claim about reachability of all abstract states. No seeds (exhaustive), new full deals 0, hidden worlds 0; cumulative gameplay unchanged/unreconciled; no native gates or win/pips/length/block/regret measurements. Next: reachable-position frequency on matched seeds after validation; test reverse connector orientation and extra opened numbers. No live files or Actions changed.
+
+Reproduce from simulator directory (run-data and pattern evidence):
+```js
+const e=require('./engine'),d=require('./turn-dispatcher');let z={cases:0,eligible:0,actions:0,mismatch:0};
+for(let a=0;a<7;a++)for(let x=0;x<7;x++)for(let y=x+1;y<7;y++){
+if(a===x||a===y||x===1||y===1)continue;let h=[e.canonicalTile(a,x),[x,x],[y,y]];
+for(let k=0;k<4096;k++){let ends=Array.from({length:4},(_,i)=>(k>>3*i)&7);let active=e.SIDES.filter((s,i)=>ends[i]!==7);let b=e.createBranchState([1,1],active);active.forEach(s=>b.branches[s].end=ends[e.SIDES.indexOf(s)]);let o=e.createOpeningState([...new Set([1,a])]);let opts=d.mixedFinishActions(b,o,h);let expected=ends.includes(a)&&ends.includes(y);z.cases++;z.eligible+=+expected;z.mismatch+=+((opts.length>0)!==expected);for(let opt of opts){let t=d.applyTurn(b,o,h,[],opt);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error('bad');z.actions++}}}
+console.log(z);
+```
