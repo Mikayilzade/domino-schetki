@@ -1,0 +1,9 @@
+# 2026-12-29 11:53 Asia/Baku — two keys active-mask validation
+
+Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. Follow-up to RESULTS.md 09:52. Actual fetched modules executed in V8. Exhaustive abstract geometries, 30 ordered pip pairs, 7^4 ends, 16 masks. All numbers except the two held doubles opened (maximal physically consistent opened set); other opened numbers cannot affect this hand. Inactive ends do not count. Result: {"cases":1152480,"eligible":60900,"actions":131280,"mismatch":0,"reverse":0}. No new deals, seeds, strategy rollouts or hidden worlds; no full-round metrics, cumulative gameplay unchanged/unreconciled. Native gates pending. Some geometries unreachable. This is a public immediate-finish certificate, not a preparation strategy probability. Next: matched retention versus disposal on reachable positions. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+function experiment(e,d){let z={cases:0,eligible:0,actions:0,mismatch:0,reverse:0};for(let x of [0,2,3,4,5,6])for(let y of [0,2,3,4,5,6].filter(v=>v!==x)){let h=[[1,x].sort((a,b)=>a-b),[x,x],[y,y]];for(let k=0;k<2401;k++)for(let mask=0;mask<16;mask++){let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7),active=e.SIDES.filter((s,i)=>mask>>i&1),b=e.createBranchState([1,1],active);e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);let o=e.createOpeningState([1, ...[0,2,3,4,5,6].filter(v=>v!==x&&v!==y)]);let expected=active.some(s=>b.branches[s].end===1)&&active.some(s=>b.branches[s].end===y);let a=d.actionsForHand(b,o,h).filter(a=>a.type==="mixed-finish");z.cases++;z.eligible+=+expected;z.mismatch+=+((a.length>0)!==expected);for(let m of a){let t=d.applyTurn(b,o,h,[],m);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error("bad");z.actions++;z.reverse+=+(m.from!==1)}}}return z}
+console.log(experiment(require('../simulator/engine'),require('../simulator/turn-dispatcher')));
+```
