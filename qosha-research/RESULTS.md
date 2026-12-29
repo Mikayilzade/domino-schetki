@@ -10429,3 +10429,17 @@ Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. Six fetched modules exe
 ## 2026-12-29 00:55 Asia/Baku — P02 opponent-double targeted holdout
 
 Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. Six fetched modules executed in isolated V8 CommonJS adapter. 800 subsequent-round seeds 62690000..62690799, moderate-double-hold, previousWinnerIndex=seed%3. Reproduce exact allocation/adversarial reply algorithm in 2026-12-28 10:53 entry, with additional eligibility condition pool.some(d.isDouble) before accepting the first four-tile/two-double position with legal single (continue stepping if not eligible). Omit certificate counters. Results: 3 eligible positions, 3 labelled preparation actions, 2310 allocation-action checks, 0 universal actions. No pass-history filtering. No evidence that opponent-double cases are safe; small selected cohort, not a proof of impossibility. No native gates, full-round metrics or calibrated probabilities. All-time total unreconciled. Next: target positions with unseen double number absent from all ends after preparation; compare exact universal replies against cases with immediately playable opponent double. No live files or Actions changed.
+
+
+## 2026-12-29 09:52 Asia/Baku — «Два ключа»: точный поздний финиш
+
+Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. Actual fetched dispatcher/engine in isolated V8 CommonJS adapter, not native gate. Hand {1-x,x-x,y-y}, distinct x,y != 1; all four branches active, only 1 opened. If ends include 1 and y, play 1-x on a 1 end and immediately close both doubles for −20. Otherwise this specific mixed finish is unavailable. No opponent response within the turn; hidden hands irrelevant. All matching 1 sides equivalent. Exact 30 ordered pip pairs × 2401 labeled end geometries: 72,030 cases, 13,020 eligible, 30,480 emitted mixed actions executed, zero discrepancies. Some abstract geometries unreachable; not a frequency or initial-hand strategy advantage. No seeds, new deals, full rounds or hidden-world samples; cumulative gameplay unchanged/unreconciled, historical 180,000 separate. No win/pips/length/block/regret metrics. Native gates pending, block allocation/loneZero unresolved. Next: reachable late-position search and matched retention versus early disposal; test active masks and additional opened numbers. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+const e=require('./engine'),d=require('./turn-dispatcher');let z={cases:0,eligible:0,actions:0,mismatch:0};
+for(let x of [0,2,3,4,5,6])for(let y of [0,2,3,4,5,6].filter(y=>y!==x)){
+let h=[[1,x].sort((a,b)=>a-b),[x,x],[y,y]];
+for(let k=0;k<2401;k++){let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);let b=e.createBranchState([1,1]);e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);let o=e.createOpeningState([1]);let a=d.actionsForHand(b,o,h).filter(a=>a.type==='mixed-finish');let expected=ends.includes(1)&&ends.includes(y);z.cases++;z.eligible+=+expected;z.mismatch+=+((a.length>0)!==expected);for(let m of a){let t=d.applyTurn(b,o,h,[],m);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error('bad');z.actions++}}}
+console.log(z);
+```
