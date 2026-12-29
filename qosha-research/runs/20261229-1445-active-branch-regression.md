@@ -1,0 +1,8 @@
+# 2026-12-29 14:45 Asia/Baku — P02 active-branch exact regression
+
+Engine 0.5.3 / qosa-1.0.0; provisional global-ever-open. Actual fetched engine, turn-kernel and dispatcher executed in isolated V8 CommonJS adapter. Exact enumeration, no seeds, no new deals or strategies. {"cases":1080450,"eligible":60900,"actions":131280,"mismatch":0}. This is a replay/extension of the abstract geometry oracle, not independent full games. Inactive ends cannot serve as keys: both 1 and y must be on active branches. Some geometries unreachable. Native gates not run; block/loneZero unresolved; no win/pips/length/block/regret metrics; cumulative full-round total unreconciled. Next: test reachable four-tile preparation positions against adversarial replies, rather than repeating geometry enumeration. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+const experiment=function(req){const e=req('./engine'),d=req('./turn-dispatcher');let z={cases:0,eligible:0,actions:0,mismatch:0};for(let x of [0,2,3,4,5,6])for(let y of [0,2,3,4,5,6].filter(y=>y!==x)){let h=[e.canonicalTile(1,x),[x,x],[y,y]];for(let k=0;k<2401;k++){let ends=Array.from({length:4},(_,i)=>Math.floor(k/7**i)%7);for(let mask=1;mask<16;mask++){let active=e.SIDES.filter((s,i)=>mask>>i&1),b=e.createBranchState([1,1],active);e.SIDES.forEach((s,i)=>b.branches[s].end=ends[i]);let o=e.createOpeningState([1]),a=d.actionsForHand(b,o,h).filter(a=>a.type==='mixed-finish'),v=ends.filter((_,i)=>mask>>i&1),expected=v.includes(1)&&v.includes(y);z.cases++;z.eligible+=+expected;z.mismatch+=+((a.length>0)!==expected);for(let m of a){let t=d.applyTurn(b,o,h,[],m);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error('bad');z.actions++}}}}return z};console.log(experiment(require));
+```
