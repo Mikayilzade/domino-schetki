@@ -1,0 +1,9 @@
+# 2026-12-31 16:46 Asia/Baku — reachable two-key census
+
+Engine reference 0.5.3 / qosa-1.0.0, global-ever-open provisional. Actual fetched modules executed in isolated V8 CommonJS adapter. First-round 3x9, seeds 31121600..31122599, random legal with immediate finish priority (first listed finish), canonical opening. Results: `{"deals":964,"redeals":36,"turns":22633,"three":2870,"shape":5,"eligible":0,"minus":0,"outcomes":{"finish":922,"block":42}}`. Counts are turn visits, not independent positions; shape means exactly three tiles including two doubles, eligible means dispatcher emits mixed finish. No matched strategy comparison, hidden-world draws, native gates, or physical rule authentication. Cumulative historical count unreconciled. Next: compare retention versus early disposal on matched deals after native validation. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+function experiment(req){const e=req('./engine'),d=req('./turn-dispatcher'),r=req('./round-driver'),i=req('./initializer');let z={deals:0,redeals:0,turns:0,three:0,shape:0,eligible:0,minus:0,outcomes:{}};for(let seed=31121600;seed<31122600;seed++){let s=i.initializeThreePlayerRound({seed,isFirstRound:true});if(s.kind!=='ready'){z.redeals++;continue}z.deals++;let q=seed;while(!s.outcome&&s.turns<100){let h=s.hands[s.currentPlayer];if(h.length===3){z.three++;if(h.filter(t=>t[0]===t[1]).length===2){z.shape++;if(d.mixedFinishActions(s.branchState,s.openingState,h).length)z.eligible++}}s=r.stepRound(s,opts=>{let f=opts.actions.filter(a=>(a.tiles||[a.tile]).length===h.length);q=(Math.imul(q,1664525)+1013904223)>>>0;return f[0]||opts.actions[Math.floor(q/4294967296*opts.actions.length)]});z.turns++}let k=s.outcome?.kind||'limit';z.outcomes[k]=(z.outcomes[k]||0)+1;if(s.outcome?.minus===-20)z.minus++;}return z}
+console.log(experiment(require));
+```
