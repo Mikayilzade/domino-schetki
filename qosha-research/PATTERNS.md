@@ -943,3 +943,28 @@ if(a===x||a===y||x===1||y===1)continue;let h=[e.canonicalTile(a,x),[x,x],[y,y]];
 for(let k=0;k<4096;k++){let ends=Array.from({length:4},(_,i)=>(k>>3*i)&7);let active=e.SIDES.filter((s,i)=>ends[i]!==7);let b=e.createBranchState([1,1],active);active.forEach(s=>b.branches[s].end=ends[e.SIDES.indexOf(s)]);let o=e.createOpeningState([...new Set([1,a])]);let opts=d.mixedFinishActions(b,o,h);let expected=ends.includes(a)&&ends.includes(y);z.cases++;z.eligible+=+expected;z.mismatch+=+((opts.length>0)!==expected);for(let opt of opts){let t=d.applyTurn(b,o,h,[],opt);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error('bad');z.actions++}}}
 console.log(z);
 ```
+
+
+## 2026-12-31 04:47 Asia/Baku — «Два ключа»: обе ориентации, дополнительные открытые числа
+
+Engine qosha-research-0.5.3 / qosa-1.0.0, provisional global-ever-open. Actual fetched engine/kernel/dispatcher executed in isolated V8. Рука a-x, x-x, y-y (три разных числа, x,y не 1); все числа кроме x,y открыты. Если на активных концах есть a и y, ставь a-x на a и сразу закрывай x-x и y-y: −20. Ответ соперника не требуется. Если одного конца нет, немедленный финиш этой комбинацией невозможен; не путать с подготовкой. Оба направления выбора дубля проверены, включая 0. 614400 abstract configurations, 88500 eligible, 202800 applied mixed actions, zero discrepancies. Conditional 100% in eligible model states, not real-deal frequency; alternative ordinary actions not compared. No seeds (exhaustive), no new deals or hidden-world rollouts, no win/pips/length/block/regret metrics. Native gates not executed; cumulative gameplay unchanged and unreconciled. Next: count reachable eligible positions on fresh matched 3x9 seeds, then compare retention against early disposal. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+const e=require('./engine'),d=require('./turn-dispatcher');
+let z={cases:0,eligible:0,actions:0,wrong:0};
+for(let a=0;a<7;a++)for(let x=0;x<7;x++)for(let y=0;y<7;y++){
+if(new Set([a,x,y]).size!==3||x===1||y===1)continue;
+let h=[e.canonicalTile(a,x),[x,x],[y,y]];
+for(let k=0;k<4096;k++){
+let ends=Array.from({length:4},(_,i)=>(k>>3*i)&7);
+let active=e.SIDES.filter((s,i)=>ends[i]!==7);
+let b=e.createBranchState([1,1],active);
+active.forEach(s=>b.branches[s].end=ends[e.SIDES.indexOf(s)]);
+let o=e.createOpeningState([0,1,2,3,4,5,6].filter(v=>v!==x&&v!==y));
+let opts=d.mixedFinishActions(b,o,h),expected=ends.includes(a)&&ends.includes(y);
+z.cases++;z.eligible+=+expected;z.wrong+=+((opts.length>0)!==expected);
+for(let opt of opts){let t=d.applyTurn(b,o,h,[],opt);if(t.hand.length||e.finishMinus(t.finishDoubles)!==-20)throw Error('bad');z.actions++}
+}}
+console.log(z);
+```
