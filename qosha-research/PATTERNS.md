@@ -968,3 +968,24 @@ for(let opt of opts){let t=d.applyTurn(b,o,h,[],opt);if(t.hand.length||e.finishM
 }}
 console.log(z);
 ```
+
+
+## 2027-01-01 06:47 Asia/Baku — «Два ключа»: достижимые позиции
+
+Engine 0.5.3 / qosa-1.0.0, provisional global-ever-open. Actual six fetched modules executed in isolated V8, not native gate. 300 subsequent-round deals, seeds 41000000..41000299, previousWinnerIndex=seed%3, all seats min-hand-pips. 7210 turns, 7 decision positions with three tiles (two doubles and connector touching at least one), 1 eligible mixed finish, 1 actual −20, 0 incorrect eligible transitions, 11 blocks. This broader shape filter includes connectors touching both doubles; 1/7 is descriptive, not a calibrated probability or retention benefit. When mixed finish is legal, execute immediately; otherwise no guarantee. No alternative policy, hidden worlds, regret or first-place/pip metrics measured; block allocation and loneZero unresolved. Historical totals not reconciled. Next: paired retention vs min-hand-pips on identical seeds, stratify by shape and opponent policy after validation. No live files or Actions changed.
+
+Reproduce from simulator directory:
+```js
+const e=require('./engine'),d=require('./turn-dispatcher'),r=require('./round-driver'),i=require('./initializer'),s=require('./strategy-runner');
+let z={deals:0,turns:0,shape:0,eligible:0,minus:0,wrong:0,blocks:0};
+for(let seed=41000000;seed<41000300;seed++){
+let b=i.initializeThreePlayerRound({seed,isFirstRound:false,previousWinnerIndex:seed%3});if(b.kind!=='ready')continue;z.deals++;
+let out=r.runRound(b,(o,state)=>{
+let h=o.hand,ds=h.filter(t=>t[0]===t[1]),nd=h.filter(t=>t[0]!==t[1]);
+if(h.length===3&&ds.length===2&&nd.length===1&&ds.some(t=>nd[0].includes(t[0]))){
+z.shape++;let m=o.actions.filter(a=>a.type==='mixed-finish');
+if(m.length){z.eligible++;for(let a of m){let t=d.applyTurn(state.branchState,state.openingState,h,state.stock,a);z.wrong+=+(t.hand.length!==0||e.finishMinus(t.finishDoubles)!==-20)}}}
+return s.chooseBy('min-hand-pips',o,{seed,state,turns:state.turns,player:state.currentPlayer})});
+z.turns+=out.turns;z.minus+=+(out.outcome.minus===-20);z.blocks+=+(out.outcome.kind==='block')}
+console.log(z);
+```
