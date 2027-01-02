@@ -1,0 +1,15 @@
+# 2027-01-02 09:54 Asia/Baku — Two-key reachable-state validation
+
+Engine 0.5.3 / qosa-1.0.0; 3x9 subsequent rounds, global-ever-open provisional. Actual six fetched modules executed in isolated V8 CommonJS adapter, not native gates. Same 100 seeds 41900000..41900099, previousWinnerIndex=seed%3, three homogeneous policies. Focus: verify mixed finish transition in reachable three-tile two-double states across policies, not estimate causal retention advantage.
+
+Results: `{"deals":100,"rounds":300,"decisions":6566,"checks":0,"eligible":0,"wrong":0,"blocks":16,"minus":{"0":262,"-10":38},"by":{"min-hand-pips":{"rounds":100,"shape":4,"eligible":0,"minus20":0},"fast-doubles":{"rounds":100,"shape":0,"eligible":0,"minus20":0},"moderate-double-hold":{"rounds":100,"shape":3,"eligible":0,"minus20":0}}}`.
+
+Source blob SHAs: `{"engine":"82e5bd544a57683d5b4f7812beb2d4abf80da894","turn-kernel":"94657896e1f8e471ceb2e9a65d1842b6102dff18","turn-dispatcher":"55b0bcf3f1653c64b4e06bc95d7e917a480562a0","round-driver":"fbaad78865adbddde1ea6651e6a501dc0bde3203","initializer":"2fad29e516454580ec9a06115354e9866f3096e6","strategy-runner":"511e02ea7b3d33c34c04457a21e3c1b82706b07c"}`.
+
+Shape counts are decision occurrences, not independent hands. Conditional legal mixed finish can be executed immediately; no claim that retaining doubles creates it. Block allocation and loneZero unresolved; no match first-place, remainder or regret estimates. 300 new rollouts if all accepted; cumulative total unreconciled, legacy 180000 separate. Next: native gates and matched focal-seat retention comparison, stratified by opponents. No live files or Actions modified.
+
+Reproduce from simulator directory:
+```js
+function experiment(req){const e=req('./engine'),d=req('./turn-dispatcher'),r=req('./round-driver'),i=req('./initializer'),s=req('./strategy-runner');let z={deals:0,rounds:0,decisions:0,checks:0,eligible:0,wrong:0,blocks:0,minus:{},by:{}};for(let seed=41900000;seed<41900100;seed++){let b=i.initializeThreePlayerRound({seed,isFirstRound:false,previousWinnerIndex:seed%3});if(b.kind!=='ready')continue;z.deals++;for(let policy of ['min-hand-pips','fast-doubles','moderate-double-hold']){let q=z.by[policy]??={rounds:0,shape:0,eligible:0,minus20:0};let out=r.runRound(b,(o,state)=>{z.decisions++;let h=o.hand,ds=h.filter(t=>t[0]===t[1]),nd=h.filter(t=>t[0]!==t[1]);if(h.length===3&&ds.length===2&&nd.length===1&&ds.some(t=>nd[0].includes(t[0]))){q.shape++;let m=o.actions.filter(a=>a.type==='mixed-finish');if(m.length){q.eligible++;z.eligible++;for(let a of m){let t=d.applyTurn(state.branchState,state.openingState,h,state.stock,a);z.checks++;z.wrong+=+(t.hand.length!==0||e.finishMinus(t.finishDoubles)!==-20)}}}return s.chooseBy(policy,o,{seed,state,turns:state.turns,player:state.currentPlayer})});q.rounds++;z.rounds++;q.minus20+=+(out.outcome.minus===-20);z.blocks+=+(out.outcome.kind==='block');let k=String(out.outcome.minus??0);z.minus[k]=(z.minus[k]||0)+1}}return z}
+console.log(experiment(require));
+```
